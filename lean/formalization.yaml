@@ -1,0 +1,146 @@
+version: v0.4
+project:
+  name: Entropy production and relaxation for Kac's walk given spherical analysis and disintegration formulas
+  description: >-
+    Three conditional results of Section 2 for the one-dimensional walk.
+    Densities F are relative to uniform probability σ on the sphere of radius √N.
+    Write h = (∫ F log F dσ)/N and M_{2k} = ∫ |v₀|^(2k) F dσ.
+    Each unordered pair rotates at rate 2/(N−1) by a uniform angle.
+    D is half the mean of (F−F′)(log F−log F′) under σ and a uniform rotation of
+    coordinates 0 and 1, with F′ evaluated after rotation.
+    For measurable probability densities invariant under permutations and bounded almost everywhere
+    by exp(KN), K >= 0, h is at most 7L D plus C(1+K) times the integral
+    of v₀² F dσ over v₀² >= L/2 for N >= 3 and L >= 8, with C absolute.
+    For every real k > 1, N >= 2 and p=1/(k-1), the lower bound is
+    D >= c(k) h^(1+p) / ((1+K) M_{2k})^p. Every integral solution starting from such a density
+    has finite entropy at t > 0 with h(t) <= C(k) (1+K) M_{2k}(0) t^(-(k-1)).
+    All three results assume WalkInputs, including the sharp logarithmic Sobolev
+    inequality on the circle, heat calculus on spheres and disintegration and factorization formulas.
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP, math.PR, math-ph]
+  msc2020: [82C40, 60J25, 35B40]
+sources:
+- title: Mischler and Mouhot's (2013) Hard-Sphere Entropic Relaxation Problem Is Solved
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25821218
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25821218
+  relationship: formalizes
+  note: >-
+    Version 1, DOI 10.5281/zenodo.25821219. Theorem 2.1, Corollary 2.2 and Theorem 2.3 only,
+    given the analytic hypotheses in KacRelaxation.Sphere.WalkInputs.
+- title: Logarithmic Sobolev inequalities and hypercontractive estimates on the circle
+  authors: [Fred B. Weissler]
+  id: 10.1016/0022-1236(80)90042-7
+  type: paper
+  location: https://doi.org/10.1016/0022-1236(80)90042-7
+  relationship: other
+  note: >-
+    Journal of Functional Analysis 37 (1980), 218–234. Theorem 1, in its heat form for a continuously differentiable periodic log density with
+    angular probability dθ/(2π). This is the hypothesis KacRelaxation.Sphere.Weissler
+    in WalkInputs.circle used by walk_linear, walk_power and walk_relaxation.
+- title: A sharp analog of Young's inequality on S^N and related entropy inequalities
+  authors: [E. A. Carlen, E. H. Lieb, M. Loss]
+  id: 10.1007/BF02922101
+  type: paper
+  location: https://doi.org/10.1007/BF02922101
+  relationship: other
+  note: >-
+    Section 2 gives background for WalkInputs.heat, in particular the spherical Laplacian
+    in rotation coordinates and commutation with rotations. The Lean statements assume
+    heat calculus on the sphere of radius sqrt(N), including regularity and convergence.
+- title: Entropy and chaos in the Kac model
+  authors: [E. A. Carlen, M. C. Carvalho, J. Le Roux, M. Loss, C. Villani]
+  id: 10.3934/krm.2010.3.85
+  type: paper
+  location: https://doi.org/10.3934/krm.2010.3.85
+  relationship: other
+  note: >-
+    Section 4.2 provides background for WalkInputs.marginal. The uniform sphere input is
+    the constant-weight slice formula. WalkInputs.angle uses the elementary coordinate
+    law on a circle, obtained by a change of variable on each semicircle.
+- title: Foundations of Modern Probability
+  authors: [Olav Kallenberg]
+  id: 10.1007/978-3-030-61871-1
+  type: book
+  location: https://doi.org/10.1007/978-3-030-61871-1
+  relationship: other
+  note: >-
+    The chapter on conditioning and disintegration gives background for WalkInputs.joint.
+    The box factorization uses ratios of successive marginals for a density bounded above
+    and away from zero on the box and extended by zero outside.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: Entropy production and relaxation for Kac's walk given spherical analysis and disintegration formulas
+  abstract: >-
+    A uniform production bound and algebraic decay of relative entropy per particle
+    for Kac's one-dimensional walk. The initial probability density relative to uniform
+    probability on the sphere of radius √N is invariant under permutations and bounded
+    almost everywhere by exp(KN), K >= 0. The linear bound holds for N >= 3.
+    The power bound and the decay along integral solutions hold for N >= 2 and any real k > 1.
+    Given WalkInputs, Lean proves the weighted estimate for bounded densities on the
+    normalized sphere (θ = 1), separates the fast coordinates, bounds moments and
+    dissipation and deduces decay.
+status:
+  scope: >-
+    Three conditional statements only. WalkInputs supplies spherical heat calculus, including
+    coordinate Laplacians and commutation with pair averaging, the sharp circle logarithmic Sobolev
+    inequality, sphere projections, the arcsine law and factorization of densities on a box.
+    These inputs are hypotheses. Solution existence, the marginal estimate, the results of
+    Section 3 and all three-dimensional gas and Boltzmann results are outside this entry.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Gemini, ChatGPT]
+    tool_setup: "Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    N = n+2 and the first pair has indices 0 and 1. The probability law is specified by radial
+    projection of independent Gaussians. Production takes extended nonnegative values.
+    WalkSolution consists of measurable probability densities at every nonnegative time satisfying
+    the integral forward equation against every bounded measurable test, with permutation symmetry
+    at time zero. Symmetry and bounds on densities hold almost everywhere for surface probability.
+    The assumptions of WalkInputs are explicit parameters of the three statements.
+review:
+  status: machine-checked
+  reviewers: []
+alignment:
+  namespace: KacRelaxation.Sphere
+  statements:
+  - source: "Theorem 2.1 given WalkInputs, N >= 3, K >= 0, L >= 8 and a measurable probability density invariant under permutations and bounded by exp(KN) almost everywhere. Entropy per particle is bounded by 7L times production plus C(1+K) times the energy tail at L/2."
+    lean: KacRelaxation.Sphere.walk_linear
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 2.2 given WalkInputs, real k > 1, N >= 2, K >= 0 and a measurable probability density invariant under permutations and bounded by exp(KN) almost everywhere. Production is at least c(k) times h^(1+1/(k-1)) divided by ((1+K) M_{2k})^(1/(k-1))."
+    lean: KacRelaxation.Sphere.walk_power
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.3 given WalkInputs, real k > 1, N >= 2, K >= 0 and measurable probability densities at all nonnegative times satisfying the integral master equation, with initial density invariant under permutations and bounded by exp(KN) almost everywhere. Entropy per particle is finite and at most C(k) (1+K) M_{2k}(0) t^(-(k-1)) for t > 0."
+    lean: KacRelaxation.Sphere.walk_relaxation
+    module: RegistryChallenge
+    status: proved

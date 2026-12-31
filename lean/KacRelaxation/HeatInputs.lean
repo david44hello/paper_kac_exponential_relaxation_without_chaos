@@ -7,5 +7,7 @@ noncomputable section
 open Real MeasureTheory Filter Topology
 
 namespace KacRelaxation.Sphere
+
 variable {n : ℕ}
+
 end KacRelaxation.Sphere

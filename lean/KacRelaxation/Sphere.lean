@@ -9,6 +9,7 @@ open Real Set MeasureTheory
 namespace KacRelaxation.Sphere
 
 variable {n : ℕ}
+
 /-- The entropy on a circle multiplied by the mass of its conditional density.
 This expression also handles circles with zero mass. -/
 def defect (e : Edge n) (f : Walk n → ℝ) (v : Walk n) :=

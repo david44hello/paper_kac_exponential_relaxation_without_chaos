@@ -191,8 +191,11 @@ Cryptographic Proof Files in This Folder
 How Anyone Can Independently Verify This Proof
 ----------------------------------------------
 
-1. Check that the artifact files match the signed manifest:
-   sha256sum -c SHA256SUMS.txt
+Historical snapshot note: This timestamp certifies the earlier lean_v1 tree (superseded on main by lean_v2). Check out commit 8984f3d3c8ca6b0a132c7c04b9669cdc0869b09c before verifying Step 1.
+
+1. Check that the artifact files match the signed manifest (from this folder after checking out the historical commit):
+   git checkout 8984f3d3c8ca6b0a132c7c04b9669cdc0869b09c
+   (cd ../.. && sha256sum -c timestamps/lean_v1/SHA256SUMS.txt)
 2. Verify the OpenTimestamps Bitcoin proof (no installation required):
    - Drag and drop SHA256SUMS.txt and SHA256SUMS.txt.ots onto https://opentimestamps.org
    - Or from the command line (opentimestamps-client):

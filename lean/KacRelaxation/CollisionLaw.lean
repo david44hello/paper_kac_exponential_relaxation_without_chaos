@@ -11,10 +11,6 @@ namespace KacRelaxation
 
 variable {n : ℕ}
 
-def flow (γ : ℝ) (b : Kernel) (i j : Idx n) (g : Gas n → Gas n → ℝ≥0∞) :=
-  ∫⁻ v, ∫⁻ u, ENNReal.ofReal (rate γ b (v i) (v j) u) *
-    g v (changePair i j v u) ∂angular ∂πN n
-
 /-- Reversibility of one collision, allowing infinite nonnegative integrals. -/
 def Balance : Prop :=
   ∀ (n : ℕ) (i j : Idx n), i ≠ j → ∀ (γ : ℝ) (b : Kernel), Angular b →

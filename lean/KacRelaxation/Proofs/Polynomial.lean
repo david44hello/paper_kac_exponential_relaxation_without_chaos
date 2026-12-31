@@ -1,22 +1,6 @@
 -- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
-public import Mathlib.Analysis.BoundedVariation
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
-public import Mathlib.MeasureTheory.Order.Group.Lattice
-public import Mathlib.Analysis.Convex.Integral
-public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import Mathlib.Tactic
+public import Mathlib
 
 @[expose] public section
 

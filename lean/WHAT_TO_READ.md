@@ -1,6 +1,6 @@
 # Reading the proofs
 
-The paper numbers refer to [version 1](https://doi.org/10.5281/zenodo.25821219). This is a partial formalization. Start with the last declarations in [RegistryChallenge.lean](RegistryChallenge.lean). The names in [CLAIM_MAP.tsv](CLAIM_MAP.tsv) link the statements to the paper. Each compared theorem is a deduction from explicit mathematical hypotheses. Lean checks those deductions. A proof that the analytic hypotheses hold for the specified measures remains outside this library.
+The paper numbers refer to [version 2](https://doi.org/10.5281/zenodo.25837864). This is a partial formalization. Start with the last declarations in [RegistryChallenge.lean](RegistryChallenge.lean). The names in [CLAIM_MAP.tsv](CLAIM_MAP.tsv) link the statements to the paper. Each compared theorem is a deduction from explicit mathematical hypotheses. Lean checks those deductions. A proof that the analytic hypotheses hold for the specified measures remains outside this library.
 
 The comments above the compared theorems name all hypotheses. All other comments of the library, also those at the head of a file, are short descriptions. They do not always repeat each hypothesis. What is proved is the Lean statement below the comment.
 
@@ -42,13 +42,81 @@ For conditioning and disintegration see [Kallenberg, Foundations of Modern Proba
 
 The proof applies the formulas to a Gaussian mixture with two temperatures, conditions the product on the sphere and chooses the mixture parameters to control entropy, production, the cap and the moment together. For fixed real k > 1 the thresholds depend only on k. The size from which the witnesses exist may also depend on the requested entropy and moment allowance. The logarithmic loss in the production bound remains.
 
-## Upper bound in Theorem 4.3
+## The gas in three dimensions
 
-[ClusterResult](KacRelaxation/Proofs/ClusterResult.lean) concerns three-dimensional velocities on the centered shell of total energy 3N. `CollisionGeometry` supplies invariance of the uniform measure under refreshing a pair and the polar angular integral for nonzero incoming direction. `Cluster.ProjectionLaw` gives a density continuous and positive at zero for the projection onto at most N−2 velocities. These assumptions concern the reference measure and contain no estimate of production versus entropy.
+`Gas n` is the space of N = n + 2 velocities in ℝ³. `πN n` is uniform probability on the shell with momentum zero and energy 3N, defined by centering and normalizing independent standard normal velocities. `angular` is uniform probability on the unit sphere. `rate γ b v w u` is |v−w|^γ b(θ), where θ is the angle between v−w and u. Production `gasD` has the factor 1/4 of the paper, and `gasGenerator` has the factor 1/(N−1).
 
-The construction favors small velocities with a symmetric exponential weight. For a sufficiently small neighborhood of zero at most N−2 velocities can lie inside, by conservation of momentum and energy. The lower volume bound for one choice of N−2 such velocities gives an entropy estimate. A collision of two velocities with positive scores cannot lower their combined score. Reversibility and a bound on the collision frequency then control production by the expected number of exceptions.
+- `Profile b` is the hypothesis of Section 4. The kernel lies between two positive multiples of a function that does not increase in θ, with 0 < ∫ b₀ θ² sin θ dθ < ∞.
+- `Cutoff b` is the hypothesis of Section 5. The kernel is bounded and at least a positive number for small angles.
+- `GasSolution γ b F` means one of two things. For a bounded kernel F is a density at every nonnegative time and satisfies the integral master equation against every bounded measurable test. Without cut-off F(t) is the L¹ limit at every time of the solutions for min(b, m) with the same initial density. In both cases the initial density is invariant under permutations. No theorem here states that a solution exists.
 
-The result holds for γ ≥ 0 under `Profile b` and finite angular mass, including the paper's range 0 ≤ γ ≤ 1. The witness has strictly positive entropy per particle. An arbitrary positive error expresses an infimum bound without asserting a minimizer. The lower bound in that theorem and the exponential relaxation results of the paper remain outside the comparison.
+### What Section 4 assumes
+
+[GasMain](KacRelaxation/Proofs/GasMain.lean) collects the hypotheses of Theorems 4.1 and 4.2 in the structure `GasInputs`. One of them, `spectral`, is a step of the paper. Theorem 4.3 takes the parts that it needs one by one.
+
+| Field | Assumption and source |
+| --- | --- |
+| `heat` | `Triples.Inputs`. For N ≥ 4, smooth heat calculus on the shell with product and log rules, tangency, Green's identity, differentiation under the integral and the Laplacian of the squares ‖Σ aᵢ vᵢ‖². The heat flow starts from any bounded symmetric density, commutes with averaging the first three particles and tends to one in entropy. The conditional logarithmic Sobolev inequality on five-dimensional spheres holds with its curvature constant. See [Bakry, Gentil and Ledoux](https://doi.org/10.1007/978-3-319-00227-9), Chapter 5. |
+| `blocks` | `BlockLaw`. The squared length of the projection of a uniform point of a sphere has a beta law, here for a block with half of the particles. |
+| `quartets` | `QuartetLaws`. Disintegration of the uniform law given the particles outside four positions, and the tower property for three inside four. |
+| `collision` | `CollisionGeometry`. A collision with a uniform direction preserves the uniform law on the shell, and the integral over directions in polar coordinates. |
+| `spectral` | `Shell.ContinuousGap`. The spectral gap for N ≤ 4 and a kernel that is a continuous even function of cos θ and not zero. **This is a step of the paper, Lemma 4.7, and it is assumed here.** Compare [Carlen, Carvalho and Loss, Theorem 1.2](https://arxiv.org/pdf/1812.03874#page=9). |
+| `interval` | `Shell.IntervalSublevel`. The sublevel estimate for functions of one variable with a derivative bounded away from zero, K. Rogers, Sharp van der Corput estimates and minimal divided differences, Lemma 1. |
+| `cells` | `Shell.FiberCells`. The cylindrical cell decomposition for restricted real analytic functions, with a uniform number of cells. |
+| `angle` | `Shell.AxisAngleFormula`. Haar measure of the rotations of ℝ³ in rotation-vector coordinates sends every direction to the uniform direction. |
+| `velocity` | `Peel.VelocityLaw`. The law of one velocity of a uniform three-particle shell. |
+| `triple` | `Peel.TripleLaw`. Conditional expectation given the particles after the first three is the average over the three-particle shell. |
+| `chain` | `Peel.ChainRule`. Factorization of a density on a box into bounded conditional densities, as for the walk, now with blocks in ℝ³. |
+| `projection` | `Peel.ProjectionLaw`. Disintegration of the uniform law given the velocities in a set of particles, with the explicit density. |
+
+The upper bound in Theorem 4.3 uses `Cluster.ProjectionLaw`, which gives a density that is continuous and positive at zero for the projection onto at most N−2 velocities.
+
+### How Section 4 is proved
+
+1. **Theorem 4.3.** [GasOrder](KacRelaxation/Proofs/GasOrder.lean) has both directions. For three and four particles the lower bound comes from smoothing by chains of collisions. The general case follows by averaging the entropy over triples and quartets. [ClusterResult](KacRelaxation/Proofs/ClusterResult.lean) proves the upper bound with an exponential weight that favors small velocities. An arbitrary positive error expresses an infimum bound without asserting a minimizer.
+2. **Theorem 4.2.** [GasMain](KacRelaxation/Proofs/GasMain.lean) separates fast and slow particles and combines the weighted estimate for triples, the estimate for cold triples and the linear bound for the fast ones. The constant depends only on k, γ and the lower bound of b near zero.
+3. **Theorem 4.12.** [CreateMain](KacRelaxation/Proofs/CreateMain.lean) proves creation of exponential moments for bounded kernels and for all kernels with `Profile`. The only input is `CollisionGeometry`. The proof works with the generator on a sum over groups of particles and is shorter than the hierarchy of moments in the paper.
+4. **Theorem 4.1.** For hard potentials it combines a static bound, from the same estimates as Theorem 4.2, with Theorem 4.12 and the entropy inequality. For Maxwell molecules it uses propagation of moments. Finiteness of the entropy at positive times is part of both statements.
+
+## Exponential relaxation
+
+### Corollary 5.7
+
+`fastH l F` is the relative entropy of the velocities with |vᵢ|² > l under F. The reference makes all velocities independent and normal. A slow particle is reported as the vector 0. [FastAverage](KacRelaxation/Proofs/FastAverage.lean) bounds its integral over [t, t+1] by C l^(−γ/2) (H(F(t)) + 1). The input is the structure `FastInputs`.
+
+| Field | Assumption |
+| --- | --- |
+| `geometry` | `CollisionGeometry`, as above. |
+| `free` | A collision with a uniform direction preserves the law of independent normal velocities. |
+| `direction` | For independent normal velocities the direction of the centered vector is independent of the momentum and the energy. |
+| `localLimit` | Two bounds of local limit type, for the normal law and for the normal law conditioned to ‖v‖² ≤ 8. The sum of k ≥ 3 independent copies of (v, ‖v‖²) has a density of at most C/k² in ℝ⁴. For the normal law the density at (0, 3N) is at least c/N². **This is a step of the paper, in the proof of Lemma 5.9, and it is assumed here.** For local limit theorems for densities in several dimensions compare [Bhattacharya and Rao, Section 19](https://doi.org/10.1137/1.9780898719895). |
+
+The proof replaces the sphere by a thin shell inside the product law. Each estimate is proved for the shell and then the width tends to zero.
+
+### Theorem 5.1
+
+[RelaxGap](KacRelaxation/Proofs/RelaxGap.lean) proves `Relax.exponential_relaxation` for 0 < γ ≤ 1 and every kernel with `Cutoff`. There is c > 0 such that for all N ≥ 2 and all solutions whose initial density has finite entropy, h(F(t)) ≤ 2 exp(−ct) h(F(0)) for all t ≥ 0. The entropy at time t is finite. The number c does not depend on N or on the solution. The inputs are `RelaxInputs` and `UniformGap`.
+
+| Input | Assumption |
+| --- | --- |
+| `gas`, `fast` | The structures `GasInputs` and `FastInputs` above. |
+| `tilt`, `density` | Two Gaussian integrals and the formula for the density of the standard normal law in ℝ³. |
+| `stirling` | Stirling's formula for log Γ(x), x ≥ 1, as an upper and a lower bound with a bounded error. |
+| `semigroup` | `BoundedSemigroup`. The master equation with bounded rates has a solution semigroup on symmetric densities, which is linear, positive and contracts the L¹ distance. This is the textbook statement for bounded generators. |
+| `UniformGap` | [Carlen, Carvalho and Loss, Theorem 1.2](https://arxiv.org/pdf/1812.03874#page=9), the spectral gap with a constant that does not depend on N, for a kernel that is a continuous even function of cos θ and not zero. The theorem is stated for all exponents from 0 to 2. Section 3 of that paper writes one step only for the exponent 1 and says that the method applies to the others. The paper gives a second proof for 0 < γ ≤ 1, which is not in this library. |
+
+The steps are the following.
+
+1. **Few told particles.** The velocities of a random set of particles are told, with a probability that depends only on the told velocities. `Tell.told_entropy` bounds the entropy of the told data by the fast data and a term that is small after a fixed time.
+2. **Close pairs.** `Near.near_small` shows that after a fixed time two given particles are at a small distance only with a small probability. `Crowd.state_bound` bounds the part of the entropy that belongs to states with many particles in a small ball.
+3. **One step.** `Relax.one_step` and `Relax.forgets` give Proposition 5.3. The whole entropy at time T is at most ε H(F(0)) + C.
+4. **Spectral gap.** `Relax.spectral_gap` compares a kernel with `Cutoff` to a continuous even kernel and applies `UniformGap`. [Relaxation](KacRelaxation/Proofs/Relaxation.lean) combines the gap with step 3 and removes the bounds on the initial density.
+
+*The route is not the one in the paper at every point.* The paper controls clusters of particles with a jump process. The Lean proof uses an estimate for one pair and an averaging argument over the size of the ball. The statement is the same.
+
+## What is not covered
+
+Corollary 5.17, Theorem 6.1 and Corollary 6.9 are not in this comparison. So the Boltzmann equation and the exponential rate without angular cut-off are not covered. The marginal estimate after Theorem 2.3, Proposition 3.2 and Remark 6.10 are not covered either. No compared theorem uses any of these results.
 
 ## What is checked
 

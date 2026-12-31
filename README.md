@@ -14,9 +14,9 @@ Kac (1956) proposed to derive the relaxation of a gas to equilibrium from N part
 
 Lean 4 source: https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/tree/main/lean (checked with Lean 4, lake comparator, and nanoda).
 
-This is a partial Lean 4 formalization of version 1 of the paper: it proves `5` compared statements in `RegistryChallenge.lean` (`0` unconditional and `5` conditional on explicit classical mathematical hypotheses, with no custom Lean axioms and no unproved steps of this paper's own proof assumed): `4` complete numbered results (Theorem 2.1, Corollary 2.2, Theorem 2.3, and Theorem 3.1) plus the upper bound of Theorem 4.3. Not formalized in Lean: the lower bound of Theorem 4.3, Theorems 4.1, 4.2, 4.12, 5.1, and 6.1, Corollaries 5.7, 5.17, and 6.9, and in particular the exponential hard-sphere relaxation theorem in the title. See [`lean/README.md`](lean/README.md), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the exact statements, hypotheses, and verification instructions.
+This is a partial Lean 4 formalization of version 2 of the paper: it proves `12` compared statements in `RegistryChallenge.lean` (`0` unconditional and `12` conditional on explicit mathematical hypotheses, with no custom Lean axioms), covering `10` of the `13` numbered main results, including the exponential relaxation theorem for hard spheres (Theorem 5.1) alongside Theorem 2.1, Corollary 2.2, Theorem 2.3, Theorem 3.1, Theorem 4.1, Theorem 4.2, Theorem 4.3, Theorem 4.12, and Corollary 5.7. Two steps of this paper's own proof are assumed as explicit hypotheses in Lean: Lemma 4.7 (the spectral gap for at most four particles) and the local limit bounds in the proof of Lemma 5.9. Not formalized in Lean: Corollary 5.17, Theorem 6.1, and Corollary 6.9 (the Boltzmann equation and exponential relaxation without angular cut-off), as well as the Section 2 marginal estimate, Proposition 3.2, and Remark 6.10. Tag `v1.01` preserves a separate 3-theorem formalization of Kac's walk (Theorem 2.1, Corollary 2.2, and Theorem 2.3), distinct from this 12-statement `main/lean/` formalization. See [`lean/README.md`](lean/README.md), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the exact statements, hypotheses, and verification instructions.
 
-Theorem numbers as in version 1 of the paper.
+Theorem numbers as in version 2 of the paper.
 
 Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_kac_exponential_relaxation_without_chaos/
 
@@ -24,7 +24,7 @@ Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_kac_expo
 
 - `paper/kac_exponential_relaxation_without_chaos_v2.pdf`: the paper (v2, 63 pages).
 - `paper/kac_exponential_relaxation_without_chaos_v2.tex`: its LaTeX source.
-- `lean/`: partial Lean 4 formalization of version 1 (see [`lean/README.md`](lean/README.md)).
+- `lean/`: partial Lean 4 formalization of version 2 (see [`lean/README.md`](lean/README.md)).
 - `SHA256SUMS`: checksums of the files.
 
 Earlier versions remain available at their tags.
@@ -43,6 +43,7 @@ Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic times
 - **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-31 04:25:08 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #982401** (`2026-12-31 04:45:50 UTC`)
 - **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-31 15:20:08 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #982480** (`2026-12-31 15:56:53 UTC`)
 - **`lean_v1`** — [`timestamps/lean_v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/lean_v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/lean_v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/lean_v1/SHA256SUMS.txt) (166 files: lean/) | RFC 3161 (DigiCert): `2026-12-31 15:25:20 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #982480** (`2026-12-31 15:56:53 UTC`)
+- **`lean_v2`** — [`timestamps/lean_v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/lean_v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/lean_v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_kac_exponential_relaxation_without_chaos/blob/main/timestamps/lean_v2/SHA256SUMS.txt) (437 files: lean/) | RFC 3161 (DigiCert): `2026-12-31 23:58:17 UTC` (verified) | Bitcoin (OpenTimestamps): Pending confirmation (submitted `2026-12-31 23:58 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 

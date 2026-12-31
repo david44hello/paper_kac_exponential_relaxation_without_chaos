@@ -11,6 +11,8 @@ namespace KacRelaxation.Sphere
 
 variable {n k : ℕ} {A : Finset (Idx n)}
 
+def readout (A : Finset (Idx n)) (v : Walk n) : Data A := fun i => v i.val
+
 def GammaEstimate : Prop := ∀ {N m E : ℝ}, 1 ≤ m → 8 * m ≤ N → 8 * m ≤ E → E ≤ N / 2 →
   -logReference N m E ≤ 2 * E
 

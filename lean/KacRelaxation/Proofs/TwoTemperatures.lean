@@ -16,7 +16,7 @@ theorem mixture_inputs (clt : Temp.DensityCLT) (polar : Temp.PolarFormula) :
   intro p
   exact Temp.coarea_of_polar p p.gaussian_tilt p.mix_second clt polar
 
-/-- Theorem 3.1. Given the density local limit theorem and polar formulas, for real k > 1, small positive entropy, large moment allowance and all sufficiently large N. -/
+/-- Theorem 3.1. For real k > 1 and all sufficiently large N. -/
 theorem power_is_sharp (clt : Temp.DensityCLT) (polar : Temp.PolarFormula) :
     ∀ k : ℝ, 1 < k → Sharp k := by
   intro k hk

@@ -8,6 +8,7 @@ open Real Set MeasureTheory Filter Topology
 
 namespace KacRelaxation.Sphere
 variable {n : ℕ}
+
 structure HeatStart (C : Calculus n) (f : Field n) : Prop where
   start : C.heat f 0 = f
   path : HeatPath C (C.heat f)

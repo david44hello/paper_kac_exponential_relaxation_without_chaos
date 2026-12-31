@@ -13,12 +13,6 @@ namespace KacRelaxation.Sphere
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ}
 
-/-- A bounded representative, so restriction along a lower-dimensional
-sphere can be used without choosing versions on every slice. -/
-structure Boxed (f : Ω → ℝ) (B : ℝ) : Prop where
-  meas : Measurable f
-  bound : ∀ x, f x ∈ Icc 0 B
-
 namespace Boxed
 variable {f : Ω → ℝ}
 

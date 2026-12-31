@@ -52,15 +52,15 @@ private theorem mask_estimate : MaskEstimate := by
   rw [exp_log h, Tightening.eta] at h₁ h₂
   linarith only [he, hm, hj, h₁,h₂, congrArg (· * log m) hm]
 
-/-- Theorem 2.1. Given WalkInputs, N ≥ 3, K ≥ 0 and L ≥ 8, for measurable probability densities invariant under permutations and bounded by exp(KN) almost everywhere. -/
+/-- Theorem 2.1. For N ≥ 3, K ≥ 0 and L ≥ 8. -/
 theorem walk_linear (hi : WalkInputs) : WalkLinear :=
   linear_step hi mask_estimate
 
-/-- Corollary 2.2. Given WalkInputs, real k > 1, N ≥ 2 and K ≥ 0, for measurable probability densities invariant under permutations and bounded by exp(KN) almost everywhere. -/
+/-- Corollary 2.2. For real k > 1, N ≥ 2 and K ≥ 0. -/
 theorem walk_power (hi : WalkInputs) {k : ℝ} (hk : 1 < k) : WalkPower k :=
   all_powers (walk_linear hi) hk
 
-/-- Theorem 2.3. Given WalkInputs, real k > 1, K ≥ 0 and N ≥ 2, for t > 0 along integral walk solutions. These are measurable probability densities at every nonnegative time satisfying the forward equation against all bounded measurable tests, with initial density invariant under permutations and bounded by exp(KN) almost everywhere. -/
+/-- Theorem 2.3. For real k > 1, N ≥ 2 and every t > 0, along integral solutions of the walk. -/
 theorem walk_relaxation (hi : WalkInputs) {k : ℝ} (hk : 1 < k) : WalkDecay k :=
   decay_from_linear hk (walk_linear hi)
 

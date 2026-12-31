@@ -7,7 +7,14 @@
     "KacRelaxation.Sphere.walk_power",
     "KacRelaxation.Sphere.walk_relaxation",
     "KacRelaxation.power_is_sharp",
-    "KacRelaxation.Cluster.order_upper"
+    "KacRelaxation.Cluster.order_upper",
+    "KacRelaxation.gas_order",
+    "KacRelaxation.gas_hard",
+    "KacRelaxation.gas_maxwell",
+    "KacRelaxation.gas_power",
+    "KacRelaxation.gas_creation",
+    "KacRelaxation.Fast.fast_information",
+    "KacRelaxation.Relax.exponential_relaxation"
   ],
   "permitted_axioms": [
     "propext",

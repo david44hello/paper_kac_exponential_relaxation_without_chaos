@@ -11,6 +11,7 @@ namespace KacRelaxation.Cluster
 
 open Metric MeasureTheory.Measure Module
 variable {n : ℕ}
+
 theorem rests_ball (A : Finset (Idx n)) {r : ℝ} (hr : 0 ≤ r) :
     rests A r = select A ⁻¹' closedBall 0 r := by
   ext v

@@ -14,6 +14,8 @@ Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_kac_expo
 
 Theorem numbers as in version 2 of the paper.
 
+Version 3 of the paper renumbers the theorems, gives a new proof of the main theorem (Theorem 1.1), adds Theorem 1.2 and Corollary 1.3, and improves constants in Theorems 5.2 and 5.3. The files in this folder formalize a part of version 2 only; they do not cover the new proof, the new results, or the improved constants of version 3.
+
 # Mischler and Mouhot's (2013) Hard-Sphere Entropic Relaxation Problem Is Solved
 
 By Dave Goel

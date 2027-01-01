@@ -18,6 +18,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
 def production (μ : Measure Ω) (P : Ω → Measure Ω) (f : Ω → ℝ) :=
   ∫⁻ x, localCost P f x ∂μ
 
+def Gap (μ : Measure Ω) (P : Ω → Measure Ω) (A : ℝ) :=
+  ∀ u : Ω → ℝ, Measurable u → Integrable (fun x => (u x)^2) μ →
+    ENNReal.ofReal (∫ x, (u x - ∫ y, u y ∂μ)^2 ∂μ) ≤ ENNReal.ofReal A *
+      ∫⁻ x, ∫⁻ y, ENNReal.ofReal ((u y-u x)^2) ∂P x ∂μ
+
 lemma root_integral {A : ℝ} (ha : 0 < A) (hf : Density μ f)
     (hn : ∀ᵐ x ∂μ, ∀ᵐ y ∂P x, 0 ≤ f y)
     (hae : Gap μ P A) (ht : production μ P f ≠ ∞) :

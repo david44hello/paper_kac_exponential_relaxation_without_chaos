@@ -13,6 +13,13 @@ namespace Shell
 
 variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
 
+/-- Fixed-N Poincaré inequality for continuous even nonzero angular
+densities, a step of the paper (Lemma 4.7). It is proved in GapMain (continuous_gap). See also Carlen, Carvalho
+and Loss, Theorem 1.2. -/
+def ContinuousGap : Prop :=
+  ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 → ∀ b : Kernel, EvenProfile b → ∀ n : ℕ, n ≤ 2 →
+    ∃ A : ℝ, 0 < A ∧ Gap (πN n) (jumps n γ b) A
+
 def Expands (n : ℕ) (γ a m : ℝ) :=
   ∃ p κ D : ℝ, 0 < p ∧ 0 < κ ∧ 0 < D ∧ Expansion (πN n) (jumps n γ (capPair a m)) p κ D
 

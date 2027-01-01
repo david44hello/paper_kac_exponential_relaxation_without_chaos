@@ -13,6 +13,11 @@ namespace KacRelaxation.Fast
 
 variable {n : ℕ} {l L γ S₀ : ℝ} {b : Kernel} {G : Gas n → ℝ≥0∞} {B : ℝ≥0∞} {i j p q : Idx n}
 
+/-- A collision with a uniform direction keeps the law of independent normal velocities. -/
+def FreeCollision : Prop :=
+  ∀ (n : ℕ) (i j : Idx n), i ≠ j → ∀ g : Gas n → ℝ≥0∞, Measurable g →
+    (∫⁻ x, g x ∂free n) = ∫⁻ x, ∫⁻ u, g (changePair i j x u) ∂angular ∂free n
+
 def hit (γ : ℝ) (b : Kernel) (i j : Idx n) (x : Gas n) (u : V) : ℝ≥0∞ :=
   ENNReal.ofReal (rate γ b (x i) (x j) u)
 

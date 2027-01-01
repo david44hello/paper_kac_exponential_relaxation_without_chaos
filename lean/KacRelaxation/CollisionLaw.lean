@@ -9,6 +9,14 @@ open scoped ENNReal
 
 namespace KacRelaxation
 
+/-- Two standard projection formulas for surface probability. -/
+structure CollisionGeometry : Prop where
+  uniform : ∀ (n : ℕ) (i j : Idx n), i ≠ j →
+    ∀ g : Gas n → ℝ≥0∞, Measurable g →
+    (∫⁻ x, g x ∂πN n) = ∫⁻ x, ∫⁻ u, g (changePair i j x u) ∂angular ∂πN n
+  polar : ∀ a : V, a ≠ 0 → ∀ b, Angular b →
+    (∫⁻ u, ENNReal.ofReal (b (InnerProductGeometry.angle a u)) ∂angular) = angularMass b / 2
+
 variable {n : ℕ}
 
 /-- Reversibility of one collision, allowing infinite nonnegative integrals. -/

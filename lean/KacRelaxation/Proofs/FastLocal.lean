@@ -11,6 +11,18 @@ namespace KacRelaxation.Fast
 
 variable {n : ℕ} {l δ : ℝ} {K : ℝ≥0∞}
 
+/-- Local limit bounds, a step of the paper (proof of Lemma 5.9), proved in LimitLower (local_limit). The laws are the
+normal law and the normal law of a velocity with energy at most 8. The pair of the sum of the velocities
+and the sum of the energies of k independent copies has a density of at most C/k², and for the normal law with k = N
+the density at (0,3N) is at least c/N². -/
+structure LocalLimit : Prop where
+  upper : ∀ μ : Measure V, (μ = normal ∨ μ = slowLaw 8) → ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 3 ≤ k →
+    ∀ (a : V) (e δ : ℝ), 0 < δ →
+    (Measure.pi fun _ : Fin k => μ) {x | ‖∑ i, x i - a‖ < δ ∧ |∑ i, ‖x i‖^2 - e| < δ} ≤
+      ENNReal.ofReal (C*δ^4/(k:ℝ)^2)
+  lower : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
+    ENNReal.ofReal (c*δ^4/(Count n)^2) ≤ free n (shell n δ)
+
 /-- Velocity and energy of a particle. -/
 def mark (v : V) : V × ℝ := (v,‖v‖^2)
 lemma mark_meas : Measurable mark := by unfold mark; fun_prop

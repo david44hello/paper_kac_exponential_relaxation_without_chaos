@@ -31,6 +31,13 @@ lemma base_le (hb : Angular b) (hl : Lower b a m) {θ : ℝ} (hθ : θ ∈ Icc 0
   rw [indicator_of_notMem he]
   exact hb.2 θ hθ
 
+def pairJump (γ : ℝ) (b : Kernel) (i j : Idx n) (x : Gas n) :=
+  (angular.withDensity (fun u => ENNReal.ofReal (rate γ b (x i) (x j) u))).map (changePair i j x)
+
+/-- Every ordered pair appears with the same multiplicity. -/
+def jumps (n : ℕ) (γ : ℝ) (b : Kernel) (x : Gas n) :=
+  ∑ e : Equiv.Perm (Idx n), pairJump γ b (e 0) (e 1) x
+
 def pairCharge (γ : ℝ) (b : Kernel) (i j : Idx n) (f : Gas n → ℝ) (x : Gas n) :=
   ∫⁻ u, ENNReal.ofReal (rate γ b (x i) (x j) u) *
     diss (f (changePair i j x u)) (f x) ∂angular

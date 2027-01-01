@@ -13,6 +13,16 @@ namespace KacRelaxation.Fast
 
 variable {n : ℕ} {δ γ d B : ℝ} {b : Kernel} {i j : Idx n} {f : Gas n → ℝ}
 
+/-- For independent normal velocities the direction of the centred vector is independent of the
+momentum and of the energy. -/
+def Direction : Prop :=
+  ∀ (n : ℕ) (Φ : Gas n → V × ℝ → ℝ≥0∞), Measurable (Function.uncurry Φ) →
+    (∫⁻ x, Φ (gasRadial x) (∑ i, x i,energy x) ∂free n) =
+      ∫⁻ v, ∫⁻ y, Φ v (∑ i, y i,energy y) ∂free n ∂πN n
+
+/-- A thin shell around the sphere with momentum zero and energy 3N. -/
+def shell (n : ℕ) (δ : ℝ) : Set (Gas n) := {x | ‖∑ i, x i‖ < δ ∧ |energy x - 3*Count n| < δ}
+
 /-- The density of the uniform law on the shell. -/
 def ref (n : ℕ) (δ : ℝ) (x : Gas n) : ℝ≥0∞ :=
   (shell n δ).indicator (fun _ => (free n (shell n δ))⁻¹) x

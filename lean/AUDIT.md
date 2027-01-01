@@ -1,6 +1,6 @@
 # Library axiom audit
 
-Each theorem has explicit mathematical hypotheses. See [the guide](WHAT_TO_READ.md).
+The guide names the hypotheses of each theorem. See [the guide](WHAT_TO_READ.md).
 
 | Theorem | Lean axioms |
 | --- | --- |

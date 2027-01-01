@@ -12,6 +12,11 @@ namespace KacRelaxation.Tell
 open Peel Fast
 variable {n k : ℕ} {a B : ℝ} {T : Finset (Idx n)} {r : Frame T k} {ν : Measure (Data T)}
 
+def gauss (v : V) : ℝ := (2*π)^(-(3/2):ℝ)*exp (-‖v‖^2/2)
+
+/-- The density of the standard normal law in three dimensions. -/
+def NormalDensity : Prop := normal = volume.withDensity fun v => ENNReal.ofReal (gauss v)
+
 lemma gauss_pos (v : V) : 0 < gauss v := by unfold gauss; positivity
 lemma gauss_meas : Measurable gauss := by unfold gauss; fun_prop
 

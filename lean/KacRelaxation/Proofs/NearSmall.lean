@@ -51,7 +51,7 @@ lemma fourth_int {f : Gas n → ℝ} (hf : Density (πN n) f) (j : Idx n) :
 theorem fourth_moment (h : CollisionGeometry) (hγ : 0 < γ) (hg : γ ≤ 1) (hb : Cutoff b) :
     ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ (n : ℕ) (F : ℝ → Gas n → ℝ), CutSolution γ b F →
       Bdd (πN n) (F 0) → ∀ t, T ≤ t → ∀ j : Idx n, (∫ v, ‖v j‖^4 * F t v ∂πN n) ≤ C := by
-  obtain ⟨c,T,C,hc,hT,hC,hcr⟩ := gas_creation h γ b hγ hg (Or.inr hb)
+  obtain ⟨c,T,C,hc,hT,hC,hcr⟩ := gas_creation γ b hγ hg (Or.inr hb)
   obtain ⟨K,hK,hKe⟩ := power_exp (p:=4/γ) (mul_pos hc hT) (by positivity)
   refine ⟨K*C,T,by positivity,hT,fun n F hF hB t ht j => ?_⟩
   have ht0 : 0 < t := hT.trans_le ht

@@ -17,6 +17,24 @@ def clip (f : Ω → ℝ) (n : ℕ) (x : Ω) := min (f x) (n : ℝ)
 def fill (μ : Measure Ω) (f : Ω → ℝ) (n : ℕ) (x : Ω) :=
   clip f n x + (1 - mass μ (clip f n))
 
+def distOne (μ : Measure Ω) (f g : Ω → ℝ) := ∫ x, |f x - g x| ∂μ
+
+abbrev Flow (Ω : Type*) := ℝ → (Ω → ℝ) → Ω → ℝ
+
+/-- Basic evolution properties on the invariant class. -/
+structure Evolution (μ : Measure Ω) (S : (Ω → ℝ) → Prop) (P : Flow Ω) : Prop where
+  stable : Stable S
+  act : ∀ t, 0 ≤ t → Action μ (P t)
+  init : ∀ f, Density μ f → S f → P 0 f =ᵐ[μ] f
+  density : ∀ t, 0 ≤ t → ∀ f, Density μ f → S f → Density μ (P t f)
+  symmetry : ∀ t, 0 ≤ t → ∀ f, Density μ f → S f → S (P t f)
+  restart : ∀ s t, 0 ≤ s → 0 ≤ t → ∀ f, Density μ f → S f →
+    P (s+t) f =ᵐ[μ] P t (P s f)
+  contract : ∀ t, 0 ≤ t → ∀ f g, Density μ f → S f → Density μ g → S g →
+    distOne μ (P t f) (P t g) ≤ distOne μ f g
+
+abbrev GasFlow := ∀ n : ℕ, Flow (Gas n)
+
 def Propagates (γ : ℝ) (b : Kernel) (P : GasFlow) : Prop :=
   (∀ n, Evolution (πN n) (Symmetric (πN n)) (P n)) ∧
   ∀ (n : ℕ) (F : ℝ → Gas n → ℝ), GasSolution γ b F →

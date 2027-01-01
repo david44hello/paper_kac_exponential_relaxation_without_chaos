@@ -2,6 +2,7 @@
 module
 public import KacRelaxation.Radial
 public import KacRelaxation.Proofs.MixGaussian
+public import KacRelaxation.Proofs.SquareDensity
 
 @[expose] public section
 
@@ -39,8 +40,8 @@ theorem coarea_of_polar (p : Temp) (hp : GaussianTilt p.mix p.w p.α)
       LocalNormal s ∧ LocalNormal g ∧ p.Coarea s g := by
   obtain ⟨s, g, hs, hg, hZ, hMarg⟩ := polar p.mix p.w p.α hp
   refine ⟨s, g, hs.pdf, hg.pdf,
-    clt p.mix p.w p.α hp h2 s hs,
-    clt (stdGaussian ℝ) (fun _ => 1) 0 standard_tilt standard_second g hg,
+    square_clt clt hp h2 hs,
+    square_clt clt standard_tilt standard_second hg,
     ?_⟩
   constructor
   · intro n

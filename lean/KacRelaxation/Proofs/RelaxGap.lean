@@ -3,6 +3,7 @@ module
 public import KacRelaxation.Proofs.RelaxForget
 public import KacRelaxation.Proofs.FixedSwap
 public import KacRelaxation.Proofs.CutSum
+public import KacRelaxation.Proofs.GasSemigroup
 
 @[expose] public section
 noncomputable section
@@ -293,8 +294,8 @@ theorem spectral_gap (h : CollisionGeometry) (gap : UniformGap) (hγ : 0 < γ) (
   exact le_of_mul_le_mul_left main (by positivity)
 
 /-- Theorem 5.1. Exponential relaxation without chaos, for hard potentials with cut-off and all N ≥ 2. -/
-theorem exponential_relaxation (inp : RelaxInputs) (gap : UniformGap) (hγ : 0 < γ) (hg : γ ≤ 1)
+theorem exponential_relaxation (gas : GasInputs) (gap : UniformGap) (hγ : 0 < γ) (hg : γ ≤ 1)
     (hb : Cutoff b) : ∃ c : ℝ, 0 < c ∧ Relaxation γ b c :=
-  relaxation_from_gap inp hγ hg hb fun _ hP => spectral_gap inp.gas.collision gap hγ hg hb hP
+  relaxation_from_gap ⟨gas,bounded_semigroup⟩ hγ hg hb fun _ hP => spectral_gap gas.collision gap hγ hg hb hP
 
 end KacRelaxation.Relax

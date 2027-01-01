@@ -14,6 +14,14 @@ namespace KacRelaxation.Tell
 open Peel Fast
 variable {n : ℕ} {a s C : ℝ}
 
+/-- Two Gaussian integrals: the mass and the energy of the normal law in three dimensions, weighted
+with the exponential of a multiple of the energy. -/
+def NormalTilt : Prop :=
+  ∀ a : ℝ, -1/2 < a → Integrable (fun v : V => exp (-a*‖v‖^2)) normal ∧
+    Integrable (fun v : V => exp (-a*‖v‖^2)*‖v‖^2) normal ∧
+    (∫ v, exp (-a*‖v‖^2) ∂normal) = (1+2*a)^(-(3/2):ℝ) ∧
+    (∫ v, exp (-a*‖v‖^2)*‖v‖^2 ∂normal) = 3/(1+2*a)*(1+2*a)^(-(3/2):ℝ)
+
 /-- One factor of the generating function. -/
 def generating (a : ℝ) (w : V → ℝ) (s : ℝ) : ℝ :=
   ∫ v, (chance a v*exp (s*w v) + exp (-a*‖v‖^2)) ∂normal

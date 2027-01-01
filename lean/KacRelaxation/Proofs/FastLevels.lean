@@ -12,6 +12,7 @@ namespace KacRelaxation.Fast
 
 variable {n : ℕ} {l L : ℝ} {G ψ w : Gas n → ℝ≥0∞} {B : ℝ≥0∞} {I J : Finset (Idx n)}
 
+abbrev free (n : ℕ) : Measure (Gas n) := Measure.pi fun _ : Idx n => normal
 abbrev slowGas (n : ℕ) (l : ℝ) : Measure (Gas n) := Measure.pi fun _ : Idx n => slowLaw l
 
 /-- The function depends only on the fast data and on the velocities in I. -/

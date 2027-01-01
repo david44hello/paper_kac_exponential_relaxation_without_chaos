@@ -41,6 +41,15 @@ def normal (s : ℝ) : Measure ℝ := (stdGaussian ℝ).map (fun x => √s * x)
 def mix (p : Temp) : Measure ℝ :=
   ENNReal.ofReal (1-p.δ) • normal p.a + ENNReal.ofReal p.δ • normal p.T
 
+/-- Density local central limit estimate in the centered sum variable.
+The positive amplitude and variance scale are fixed for a given law. -/
+def LocalNormal (s : ℕ → ℝ → ℝ) : Prop :=
+  (∀ n, Measurable (s n)) ∧
+  (∀ n x, 0 ≤ s n x) ∧
+  ∃ c b : ℝ, 0 < c ∧ 0 < b ∧ ∀ ε : ℝ, 0 < ε →
+  ∀ᶠ n : ℕ in atTop, ∀ z : ℝ,
+    |√(Count n) * s n (Count n - z) - c * exp (-(z^2) / (b * Count n))| ≤ ε
+
 def ratio (s : ℕ → ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   s n (Count (n+1) - x^2) / s (n+1) (Count (n+1))
 

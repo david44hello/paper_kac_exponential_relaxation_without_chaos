@@ -6,6 +6,8 @@ public import KacRelaxation.Proofs.FastBounded
 public import KacRelaxation.Proofs.FastReference
 public import KacRelaxation.Proofs.FastFatou
 public import KacRelaxation.Proofs.Telescoping
+public import KacRelaxation.Proofs.LimitLower
+public import KacRelaxation.Proofs.FreeLaw
 
 @[expose] public section
 noncomputable section
@@ -107,7 +109,7 @@ def stepConst (A K K₂ C₀ : ℝ) : ℝ := budgetOf C₀ K₂+1+4*((376+72*K)*
 
 /-- The mean information over one unit of time on a thin shell. -/
 theorem shell_average {A r c l₀ S₀ κ K K₂ C₀ d B R h δ t : ℝ} {f : ℝ → Gas n → ℝ}
-    (inp : FastInputs) (k : Rates γ A r c l₀ S₀ κ K K₂ C₀ b)
+    (inp : CollisionGeometry) (k : Rates γ A r c l₀ S₀ κ K K₂ C₀ b)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hpos : free n (shell n δ) ≠ 0)
     (hR : ∀ l : ℝ, 48 ≤ l → ∀ J : Finset (Idx n), 2*J.card ≤ n+8 → ∀ x,
       hide l J (ref n δ) x ≤ ENNReal.ofReal C₀)
@@ -135,7 +137,7 @@ theorem shell_average {A r c l₀ S₀ κ K K₂ C₀ d B R h δ t : ℝ} {f : �
     have : 0 ≤ (8*log C₀+8+2*K₂)*h := by positivity
     nlinarith
   have st (x : ℝ) (hx : l₀ ≤ x) (s : ℝ) : Setting n x δ γ d A B C₀ b (f s) :=
-    { hc := inp.free, hb := k.hb, hA0 := k.hA0, hA := k.hA, hγ := k.hγ.le, hg := k.hg, hδ := hδ,
+    { hc := free_collision inp, hb := k.hb, hA0 := k.hA0, hA := k.hA, hγ := k.hγ.le, hg := k.hg, hδ := hδ,
       hδ1 := hδ1, hpos := hpos, hl := by linarith [k.hl₀], hf := hfm s, hd := hd,
       h1 := fun v => (hfb s v).1, h2 := fun v => (hfb s v).2, hC := k.hC,
       hR := hR x (k.hl₀.trans hx) ∅ (by simp) }
@@ -161,7 +163,7 @@ theorem shell_average {A r c l₀ S₀ κ K K₂ C₀ d B R h δ t : ℝ} {f : �
   refine ⟨cont,?_⟩
   have hGm (s : ℝ) : Measurable (lift (n:=n) δ (f s)) := lift_meas δ (hfm s)
   have hGmass (s : ℝ) (hs : t ≤ s) : (∫⁻ x, lift δ (f s) x ∂free n) = 1 :=
-    (lift_mean inp.direction hpos (hfm s).ennreal_ofReal).trans (hmass s hs)
+    (lift_mean direction_law hpos (hfm s).ennreal_ofReal).trans (hmass s hs)
   -- the budget at each time
   have bud (x : ℝ) (hx : l₀ ≤ x) (s : ℝ) (hs : t ≤ s) : Budget x (lift (n:=n) δ (f s)) D := by
     obtain ⟨hBf,hGB⟩ := lift_finite (n:=n) hpos fun v => (hfb s v).2
@@ -176,7 +178,7 @@ theorem shell_average {A r c l₀ S₀ κ K K₂ C₀ d B R h δ t : ℝ} {f : �
       apply hy
       unfold lift
       rw [h0,mul_zero,rel_self]
-    · rw [lift_entropy inp.direction hpos (hfm s)]
+    · rw [lift_entropy direction_law hpos (hfm s)]
       exact hent s hs
   have lev0 (x s : ℝ) : 0 ≤ level x δ (f s) := ENNReal.toReal_nonneg
   have levD (x : ℝ) (hx : l₀ ≤ x) (s : ℝ) (hs : t ≤ s) : level x δ (f s) ≤ D :=
@@ -209,7 +211,7 @@ theorem shell_average {A r c l₀ S₀ κ K K₂ C₀ d B R h δ t : ℝ} {f : �
       (a:=(Count n-1)⁻¹*(κ*(c*x^(γ/2))*Count n)) (E:=drift n x δ γ d A B C₀ K D)
       (K:=R*logBound d B C₀) (t:=t) (by positivity) (lip x hx) (lip (r*x) hxr) (fun s v hs hsv => by
         have := (st x hx v).decay (L:=r*x) (S₀:=S₀) (κ:=κ) (c:=c*x^(γ/2)) (K:=K) (D:=D)
-          (τ:=v-s) inp.geometry k.hγ (k.hrate x hx) (by positivity) hx48
+          (τ:=v-s) inp k.hγ (k.hrate x hx) (by positivity) hx48
           (by nlinarith [k.hr]) (by nlinarith [k.hr2]) k.h5 (by
             have := mul_le_mul_of_nonneg_right k.hS hxp.le
             linarith) k.hκ0 k.hκ1 k.hκ2 k.hK0 (k.hK x (by linarith)) hD0

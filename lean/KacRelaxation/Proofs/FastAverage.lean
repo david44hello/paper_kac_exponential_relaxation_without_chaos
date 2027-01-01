@@ -1,5 +1,6 @@
 -- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
+public import KacRelaxation.Proofs.CollisionAngle
 public import KacRelaxation.Proofs.FastCorollary
 
 @[expose] public section
@@ -12,11 +13,11 @@ namespace KacRelaxation.Fast
 variable {n : ℕ} {γ a m U : ℝ} {b : Kernel}
 
 /-- All constants that depend only on the bounds of the kernel. -/
-lemma choose_rates (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) (ha : 0 < a) (hm : 0 < m)
+lemma choose_rates (inp : CollisionGeometry) (hγ : 0 < γ) (hg : γ ≤ 1) (ha : 0 < a) (hm : 0 < m)
     {C₀ : ℝ} (hC : 1 ≤ C₀) :
     ∃ A r c l₀ S₀ κ K K₂ : ℝ, ∀ b : Kernel, Angular b → Lower b a m → Upper b U →
       Rates γ A r c l₀ S₀ κ K K₂ C₀ (atZero b) := by
-  obtain ⟨r,c,l₀,hr,hr2,hc,hl₀,hrate⟩ := rate_low inp.geometry hγ ha hm
+  obtain ⟨r,c,l₀,hr,hr2,hc,hl₀,hrate⟩ := rate_low inp hγ ha hm
   obtain ⟨K,hK0,hK⟩ := slow_energy
   obtain ⟨K₂,hK₂,hK₂'⟩ := normal_energy
   let A := max U 0
@@ -68,12 +69,13 @@ lemma atZero_cutoff (hb : Angular b) (hlow : Lower b a m) (hup : Upper b U) : Cu
 def meanConst (γ A r c κ K K₂ C₀ : ℝ) : ℝ :=
   stepConst A K K₂ C₀/(κ*c)*((1-r^(-(γ/2)))⁻¹ + (1-r^(-(1:ℝ)))⁻¹)
 
-/-- Corollary 5.7. The constants depend only on γ and the bounds of b. -/
-theorem fast_information (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) : Average γ a m U := by
+/-- Corollary 5.7. The constants depend only on γ and the bounds of b. It has no outside input. -/
+theorem fast_information (hγ : 0 < γ) (hg : γ ≤ 1) : Average γ a m U := by
+  have inp : CollisionGeometry := collision_geometry
   by_cases ham : 0 < a ∧ 0 < m
   swap
   · refine ⟨1,1,0,one_pos,one_pos,fun b _ hlow => absurd ⟨hlow.1,hlow.2.2.1⟩ ham⟩
-  obtain ⟨C₀,hC₀,href⟩ := reference_bounded inp.localLimit
+  obtain ⟨C₀,hC₀,href⟩ := reference_bounded local_limit
   obtain ⟨A,r,c,l₀,S₀,κ,K,K₂,hrates⟩ := choose_rates (U:=U) inp hγ hg ham.1 ham.2 hC₀
   let Z := meanConst γ A r c κ K K₂ C₀
   refine ⟨4*(|Z|+1),2*(|l₀|+1),18,by positivity,by positivity,?_⟩
@@ -87,7 +89,7 @@ theorem fast_information (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) : Ave
     obtain ⟨v,h1,h2⟩ := (hB₀.and hd').exists
     exact h2.trans h1
   have hB : 0 < B₀ := hd.trans_le hdB
-  obtain ⟨f,R,hR0,hfm,hfb,hfF,hstep⟩ := time_step inp.geometry hcut hγ.le hF hd hdB hd' hB₀
+  obtain ⟨f,R,hR0,hfm,hfb,hfF,hstep⟩ := time_step inp hcut hγ.le hF hd hdB hd' hB₀
   have hl48 := k.hl₀
   have hl₀a : |l₀| = l₀ := abs_of_nonneg (by linarith)
   rw [hl₀a] at hl
@@ -130,10 +132,10 @@ theorem fast_information (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) : Ave
       ENNReal.ofReal h := by
     rw [entropy_sphere (hF.1.1 s (ht.trans hs)) hd (hfm s) (fun v => (hfb s v).1)
       (fun v => (hfb s v).2) (hfF s (ht.trans hs))]
-    exact ENNReal.ofReal_le_ofReal (cutoff_entropy inp.geometry hcut hγ.le hF hB hB₀ ht hs)
+    exact ENNReal.ofReal_le_ofReal (cutoff_entropy inp hcut hγ.le hF hB hB₀ ht hs)
   have hstep' : ∀ s u, 0 ≤ s → s ≤ u → (∀ᵐ v ∂πN n, |f u v - f s v| ≤ R*(u-s)) ∧
       ∀ᵐ v ∂πN n, |f u v - f s v - (u-s)*gasGenerator γ (atZero b) (f u) v| ≤ R*(u-s)^2 := by
-    rw [atZero_generator inp.geometry hγ b n]
+    rw [atZero_generator inp hγ b n]
     exact hstep
   have avg (i : ℕ) := shell_average inp k (hδp i) (hδ1 i) (hpos i) (hR i) (hδs i) hd hfm hfb ht hh
     hR0 hmass hent hstep' hxl
@@ -158,7 +160,7 @@ theorem fast_information (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) : Ave
         refine setLIntegral_mono' measurableSet_Icc fun s hs => ?_
         have hs0 := ht.trans hs.1
         exact (fast_mono hx0.le hx.2.le (F s) (hF.1.1 s hs0)).trans
-          (fast_limit inp.direction (hF.1.1 s hs0) hd (hfm s) (fun v => (hfb s v).1)
+          (fast_limit direction_law (hF.1.1 s hs0) hd (hfm s) (fun v => (hfb s v).1)
             (fun v => (hfb s v).2) (hfF s hs0) (fun i => ⟨hδp i,hδ1 i⟩) hδ0 hpos hx0 hxs)
     _ ≤ liminf (fun i => ∫⁻ s in Icc t (t+1), info x (lift (δ i) (f s))) atTop :=
         lintegral_liminf_le' hmeas

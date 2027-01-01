@@ -18,6 +18,12 @@ open Peel (Data readout eligible)
 open Crowd (crowd)
 variable {n : ℕ} {γ a m B d : ℝ} {b : Kernel} {F : ℝ → Gas n → ℝ}
 
+/-- What the steps of Section 5 use: the outside facts of Section 4 and the solution semigroup, which is proved in
+GasSemigroup. -/
+structure RelaxInputs : Prop where
+  gas : GasInputs
+  semigroup : BoundedSemigroup
+
 /-- A version in given bounds that is invariant under permutations for each state. -/
 lemma good_version {f : Gas n → ℝ} (hf : Density (πN n) f) (hs : Symmetric (πN n) f) (hd : 0 < d)
     (hdB : d ≤ B) (h0 : ∀ᵐ v ∂πN n, d ≤ f v) (h1 : ∀ᵐ v ∂πN n, f v ≤ B) :
@@ -96,13 +102,13 @@ theorem one_step (inp : RelaxInputs) (hγ : 0 < γ) (hg : γ ≤ 1) (hb : Cutoff
   obtain ⟨P,hP⟩ := inp.semigroup γ b hγ.le hb
   have hprop := propagates hgeo hγ.le hb hP
   obtain ⟨hang,⟨a₀,m₀,hlow⟩,U,hup⟩ := id hb
-  obtain ⟨C₀,hC₀,href⟩ := reference_bounded inp.fast.localLimit
-  obtain ⟨A,r₀,c,l₀,S₀,κ,K,K₂,hrates⟩ := choose_rates (U:=U) inp.fast hγ hg hlow.1 hlow.2.2.1 hC₀
+  obtain ⟨C₀,hC₀,href⟩ := reference_bounded local_limit
+  obtain ⟨A,r₀,c,l₀,S₀,κ,K,K₂,hrates⟩ := choose_rates (U:=U) inp.gas.collision hγ hg hlow.1 hlow.2.2.1 hC₀
   have k := hrates b hang hlow hup
   obtain ⟨Ch,hCh,hhom⟩ := Peel.homogeneous inp.gas.triple (fun n hn => (inp.gas.heat n hn).1)
     (weighted_triples inp.gas.heat)
-  obtain ⟨C₂,hC₂,hratio⟩ := Tell.ratio_lower inp.stirling
-  obtain ⟨C₅,hC₅,htold⟩ := Tell.told_entropy inp.fast.direction inp.tilt hC₂
+  obtain ⟨C₂,hC₂,hratio⟩ := Tell.ratio_lower Tell.stirling_gamma
+  obtain ⟨C₅,hC₅,htold⟩ := Tell.told_entropy direction_law Tell.normal_tilt hC₂
   obtain ⟨CF,hCF,hfour⟩ := fourth_of_fixed hγ.le inp.gas.quartets (quartet_geometry hγ.le)
     (inp.gas.fixed hγ.le hg hlow.1 hlow.2.1 hlow.2.2.1)
   obtain ⟨C₄,T₁,hC₄,hT₁,hmom⟩ := Near.fourth_moment hgeo hγ hg hb
@@ -209,7 +215,7 @@ theorem one_step (inp : RelaxInputs) (hγ : 0 < γ) (hg : γ ≤ 1) (hb : Cutoff
   have hstep' : ∀ s u, 0 ≤ s → s ≤ u → (∀ᵐ v ∂πN n, |f u v - f s v| ≤ R₁*(u-s)) ∧
       ∀ᵐ v ∂πN n, |f u v - f s v - (u-s)*gasGenerator γ (atZero b) (f u) v| ≤ R₁*(u-s)^2 := by
     rw [atZero_generator hgeo hγ b n]; exact hstep
-  have avg (i : ℕ) := shell_average inp.fast k (hδp i) (hδ1 i) (hpos i) (hR i) (hδs i) hd hfm hfb hT₀.le hh
+  have avg (i : ℕ) := shell_average inp.gas.collision k (hδp i) (hδ1 i) (hpos i) (hR i) (hδs i) hd hfm hfb hT₀.le hh
     hR0 hmass hent hstep' hll
   let D := 8*(h+log C₀+1)+2*K₂
   have hD0 : 0 ≤ D := by positivity
@@ -218,13 +224,13 @@ theorem one_step (inp : RelaxInputs) (hγ : 0 < γ) (hg : γ ≤ 1) (hb : Cutoff
     have : 0 ≤ (8*log C₀+8+2*K₂)*H₀ := by positivity
     nlinarith
   have hbud (s : ℝ) (hs : T₀ ≤ s) (i : ℕ) : Budget l (Fast.lift (n:=n) (δ i) (f s)) D :=
-    lift_budget inp.fast.direction k.hK₂ k.hK₂' (by linarith) hC₀ hh (hδ1 i) (hpos i)
+    lift_budget direction_law k.hK₂ k.hK₂' (by linarith) hC₀ hh (hδ1 i) (hpos i)
       (hR i l (hl48.trans hll)) (hfm s) (fun v => (hfb s v).2) (hmass s hs) (hent s hs)
   -- the records of the told sets
   have hrecs (s : ℝ) : ∀ T : Finset (Idx n), ∃ M R, eligible T → 16*T.card ≤ n+2 →
       Tell.Record a C₁ C₂ d B₀ (f s) T M R := fun T => by
     by_cases hT : eligible T ∧ 16*T.card ≤ n+2
-    · obtain ⟨M,R,hr⟩ := Tell.make_record inp.gas.triple hCh hhom inp.gas.projection inp.density inp.tilt
+    · obtain ⟨M,R,hr⟩ := Tell.make_record inp.gas.triple hCh hhom inp.gas.projection Tell.normal_density Tell.normal_tilt
         hn2 hratio ha.le ha1 (hbox s) (fun v => (hfb s v).1) (hfs s) hT.1 hT.2
       exact ⟨M,R,fun _ _ => hr⟩
     · exact ⟨fun _ => 0,fun _ => 0,fun h1 h2 => absurd ⟨h1,h2⟩ hT⟩

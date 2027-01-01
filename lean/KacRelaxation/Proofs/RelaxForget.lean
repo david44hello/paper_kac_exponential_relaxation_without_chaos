@@ -58,7 +58,7 @@ lemma semigroup_step (inp : RelaxInputs) (hγ : 0 < γ) (hg : γ ≤ 1) (hb : Cu
   have hgeo := inp.gas.collision
   obtain ⟨Q,C,T,hQ,hC,hT,hone⟩ := one_step inp hγ hg hb
   obtain ⟨hang,⟨a₀,m₀,hlow⟩,U,hup⟩ := id hb
-  obtain ⟨c,hc,hord⟩ := gas_order_lower inp.gas.heat inp.gas.blocks inp.gas.quartets hgeo inp.gas.spectral
+  obtain ⟨c,hc,hord⟩ := gas_order_lower inp.gas.heat inp.gas.blocks inp.gas.quartets hgeo (Shell.continuous_gap hgeo inp.gas.angle)
     inp.gas.interval inp.gas.cells inp.gas.angle γ a₀ m₀ hγ.le hg
   let q₁ := (Q+1/2)/(1+Q)
   let q₂ := 1/(1+c/40)

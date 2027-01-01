@@ -12,6 +12,11 @@ namespace KacRelaxation.Tell
 open Peel
 variable {n k : ℕ} {a C : ℝ} {T : Finset (Idx n)} {r : Frame T k}
 
+/-- Stirling's formula for the Gamma function, as two bounds. -/
+def Stirling : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x →
+    (x-1/2)*log x - x - C ≤ log (Real.Gamma x) ∧ log (Real.Gamma x) ≤ (x-1/2)*log x - x + C
+
 /-- Logarithm of the ratio of the law of the told data on the sphere and for independent normal
 velocities. -/
 def logRatio (a : ℝ) (k : ℕ) (x : Data T) : ℝ :=

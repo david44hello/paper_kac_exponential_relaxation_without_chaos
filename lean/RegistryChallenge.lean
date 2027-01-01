@@ -394,41 +394,6 @@ end
 
 section
 
-open MeasureTheory Real Set Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation.Tightening
-
-variable {Ω : Type*} [MeasurableSpace Ω]
-
-structure Part (μ : Measure Ω) (f : Ω → ℝ) : Prop where
-  meas : Measurable f
-  nonneg : ∀ᵐ x ∂μ, 0 ≤ f x
-  bdd : Bdd μ f
-
-def mass (μ : Measure Ω) (f : Ω → ℝ) := ∫ x, f x ∂μ
-
-/-- Basic properties of one step of a positive, mass-preserving linear evolution
-on bounded nonnegative functions, formulated up to null sets. -/
-structure Action (μ : Measure Ω) (P : (Ω → ℝ) → Ω → ℝ) : Prop where
-  maps : ∀ f, Part μ f → Part μ (P f)
-  integral : ∀ f, Part μ f → mass μ (P f) = mass μ f
-  cap : ∀ f, Part μ f → ∀ b : ℝ, (∀ᵐ x ∂μ, f x ≤ b) → ∀ᵐ x ∂μ, P f x ≤ b
-  scale : ∀ f, Part μ f → ∀ r : ℝ, 0 ≤ r → P (fun x => r * f x) =ᵐ[μ] fun x => r * P f x
-  add : ∀ f g, Part μ f → Part μ g → P (fun x => f x + g x) =ᵐ[μ] fun x => P f x + P g x
-  congr : ∀ f g, Part μ f → Part μ g → f =ᵐ[μ] g → P f =ᵐ[μ] P g
-
-/-- Stability of a class such as the permutation-invariant functions. -/
-def Stable (S : (Ω → ℝ) → Prop) : Prop :=
-  ∀ f, S f → ∀ g : ℝ → ℝ, S (fun x => g (f x))
-
-end KacRelaxation.Tightening
-
-end
-
-section
-
 open Real Set MeasureTheory Filter Topology
 
 open scoped ENNReal
@@ -626,15 +591,6 @@ namespace KacRelaxation
 
 namespace Temp
 
-/-- Density local central limit estimate in the centered sum variable.
-The positive amplitude and variance scale are fixed for a given law. -/
-def LocalNormal (s : ℕ → ℝ → ℝ) : Prop :=
-  (∀ n, Measurable (s n)) ∧
-  (∀ n x, 0 ≤ s n x) ∧
-  ∃ c b : ℝ, 0 < c ∧ 0 < b ∧ ∀ ε : ℝ, 0 < ε →
-  ∀ᶠ n : ℕ in atTop, ∀ z : ℝ,
-    |√(Count n) * s n (Count n - z) - c * exp (-(z^2) / (b * Count n))| ≤ ε
-
 def EnergyPDF (μ : Measure ℝ) (s : ℕ → ℝ → ℝ) : Prop :=
   ∀ n : ℕ, (Measure.pi (fun _ : Idx n => μ)).map energy = law volume (s n)
 
@@ -669,11 +625,18 @@ structure GaussianTilt (μ : Measure ℝ) (w : ℝ → ℝ) (β : ℝ) : Prop wh
   prob : IsProbabilityMeasure μ
   formula : μ = law (stdGaussian ℝ) (fun x => exp (β*x^2) * w x)
 
-/-- Density local central limit theorem for sums of squares of iid variables
-with unit second moment and a continuous density dominated by a Gaussian. -/
+/-- The density local central limit theorem for independent real variables with the law ν, which has a finite second
+moment, the mean m and the variance v > 0. The sum of n+2 of them has the density p n, and one of these densities is
+bounded. Then the densities are uniformly close to those of the normal law, up to null sets. See Petrov, Sums of
+independent random variables, Chapter VII. -/
 def DensityCLT : Prop :=
-  ∀ (μ : Measure ℝ) (w : ℝ → ℝ) (β : ℝ), GaussianTilt μ w β →
-    (∫ x, x^2 ∂μ) = 1 → ∀ s, RadialDensities μ s → LocalNormal s
+  ∀ (ν : Measure ℝ) (m v : ℝ), IsProbabilityMeasure ν → Integrable (fun y => y^2) ν →
+    (∫ y, y ∂ν) = m → (∫ y, (y-m)^2 ∂ν) = v → 0 < v →
+    ∀ p : ℕ → ℝ → ℝ, (∀ n, Measurable (p n)) → (∀ n y, 0 ≤ p n y) →
+      (∀ n, (Measure.pi fun _ : Idx n => ν).map (fun y => ∑ i, y i) = law volume (p n)) →
+      (∃ n C, ∀ᵐ y, p n y ≤ C) →
+      ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ᵐ z : ℝ,
+        |√(Count n) * p n (m*Count n+z) - (√(2*π*v))⁻¹ * exp (-(z^2) / (2*v*Count n))| ≤ ε
 
 def normWeight (w : ℝ → ℝ) (n : ℕ) := ∫ v, ∏ i, w (v i) ∂σ n
 
@@ -689,106 +652,6 @@ def PolarFormula : Prop :=
         ∫ x, φ x * s n (Count (n+1) - x^2) ∂μ
 
 end KacRelaxation.Temp
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-/-- Two standard projection formulas for surface probability. -/
-structure CollisionGeometry : Prop where
-  uniform : ∀ (n : ℕ) (i j : Idx n), i ≠ j →
-    ∀ g : Gas n → ℝ≥0∞, Measurable g →
-    (∫⁻ x, g x ∂πN n) = ∫⁻ x, ∫⁻ u, g (changePair i j x u) ∂angular ∂πN n
-  polar : ∀ a : V, a ≠ 0 → ∀ b, Angular b →
-    (∫⁻ u, ENNReal.ofReal (b (InnerProductGeometry.angle a u)) ∂angular) = angularMass b / 2
-
-variable {n : ℕ}
-
-def flow (γ : ℝ) (b : Kernel) (i j : Idx n) (g : Gas n → Gas n → ℝ≥0∞) :=
-  ∫⁻ v, ∫⁻ u, ENNReal.ofReal (rate γ b (v i) (v j) u) *
-    g v (changePair i j v u) ∂angular ∂πN n
-
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation.Cluster
-
-open Metric MeasureTheory.Measure Module
-
-variable {n : ℕ}
-
-def select (A : Finset (Idx n)) (v : Gas n) : ↥A → V := fun i => v i.val
-
-/-- Interior regularity of orthogonal projections of the uniform centered
-sphere. A density is only needed on the coordinates being retained. -/
-def ProjectionLaw : Prop :=
-  ∀ (n : ℕ), 1 ≤ n → ∀ A : Finset (Idx n), A.card ≤ n →
-    ∃ p : (↥A → V) → ℝ, ContinuousAt p 0 ∧ 0 < p 0 ∧ Integrable p volume ∧
-      ∀ S, MeasurableSet S → (πN n).real (select A ⁻¹' S) = ∫ x in S, p x
-
-end KacRelaxation.Cluster
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {f g : Ω → ℝ} {P : Ω → Measure Ω} {s T p κ D : ℝ}
-
-def Gap (μ : Measure Ω) (P : Ω → Measure Ω) (A : ℝ) :=
-  ∀ u : Ω → ℝ, Measurable u → Integrable (fun x => (u x)^2) μ →
-    ENNReal.ofReal (∫ x, (u x - ∫ y, u y ∂μ)^2 ∂μ) ≤ ENNReal.ofReal A *
-      ∫⁻ x, ∫⁻ y, ENNReal.ofReal ((u y-u x)^2) ∂P x ∂μ
-
-end Shell
-
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-def pairJump (γ : ℝ) (b : Kernel) (i j : Idx n) (x : Gas n) :=
-  (angular.withDensity (fun u => ENNReal.ofReal (rate γ b (x i) (x j) u))).map (changePair i j x)
-
-/-- Every ordered pair appears with the same multiplicity. -/
-def jumps (n : ℕ) (γ : ℝ) (b : Kernel) (x : Gas n) :=
-  ∑ e : Equiv.Perm (Idx n), pairJump γ b (e 0) (e 1) x
-
-end Shell
-
-end KacRelaxation
 
 end
 
@@ -884,73 +747,6 @@ def BlockLaw : Prop :=
 def offTriple (i : Idx n) := i ≠ 0 ∧ i ≠ 1 ∧ i ≠ 2
 
 end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-variable {n : ℕ}
-
-def quartetCenter (j : Idx n) (x : Gas n) :=
-  (1/4:ℝ) • (x 0 + x 1 + x 2 + x j)
-
-def quartetScale (j : Idx n) (x : Gas n) := √(fourEnergy x j / 12)
-
-def insertFour (j : Idx n) (x : Gas n) (y : Gas 2) : Gas n :=
-  let T := fun i => quartetCenter j x + quartetScale j x • y i
-  fun i => if i = 0 then T 0 else if i = 1 then T 1 else if i = 2 then T 2
-    else if i = j then T 3 else x i
-
-/-- Disintegration of surface measure given the coordinates outside four
-specified positions. The last identity is the tower property for the
-nested conditioning on exteriors of three and four positions. -/
-structure QuartetLaw (j : Idx n) : Prop where
-  redraw : MeasurePreserving (Function.uncurry (insertFour j)) ((πN n).prod (πN 2)) (πN n)
-  tower : ∀ f : Gas n → ℝ, Integrable f (πN n) →
-    ∀ᵐ x ∂πN n, (∫ y, (πN n)[f | outsideTriple n] (insertFour j x y) ∂πN 2) =
-      ∫ y, f (insertFour j x y) ∂πN 2
-
-def QuartetLaws : Prop := ∀ n, 2 ≤ n → ∀ j : Idx n, offTriple j → QuartetLaw j
-
-end KacRelaxation
-
-end
-
-section
-
-open MeasureTheory Set Real Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation.Tightening
-
-variable {Ω : Type*} [MeasurableSpace Ω]
-
-def distOne (μ : Measure Ω) (f g : Ω → ℝ) := ∫ x, |f x - g x| ∂μ
-
-abbrev Flow (Ω : Type*) := ℝ → (Ω → ℝ) → Ω → ℝ
-
-/-- Basic evolution properties on the invariant class. -/
-structure Evolution (μ : Measure Ω) (S : (Ω → ℝ) → Prop) (P : Flow Ω) : Prop where
-  stable : Stable S
-  act : ∀ t, 0 ≤ t → Action μ (P t)
-  init : ∀ f, Density μ f → S f → P 0 f =ᵐ[μ] f
-  density : ∀ t, 0 ≤ t → ∀ f, Density μ f → S f → Density μ (P t f)
-  symmetry : ∀ t, 0 ≤ t → ∀ f, Density μ f → S f → S (P t f)
-  restart : ∀ s t, 0 ≤ s → 0 ≤ t → ∀ f, Density μ f → S f →
-    P (s+t) f =ᵐ[μ] P t (P s f)
-  contract : ∀ t, 0 ≤ t → ∀ f g, Density μ f → S f → Density μ g → S g →
-    distOne μ (P t f) (P t g) ≤ distOne μ f g
-
-abbrev GasFlow := ∀ n : ℕ, Flow (Gas n)
-
-end KacRelaxation.Tightening
 
 end
 
@@ -1142,45 +938,28 @@ open scoped ENNReal
 
 namespace KacRelaxation
 
-namespace Shell
+variable {n : ℕ}
 
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+def quartetCenter (j : Idx n) (x : Gas n) :=
+  (1/4:ℝ) • (x 0 + x 1 + x 2 + x j)
 
-open InnerProductGeometry
+def quartetScale (j : Idx n) (x : Gas n) := √(fourEnergy x j / 12)
 
-/-- A continuous even function of the dot product. It is nonzero at
-an interior angle even if the original kernel vanishes at the poles. -/
-def EvenProfile (b : Kernel) : Prop :=
-  ∃ d : ℝ → ℝ, Continuous d ∧ (∀ x, d (-x) = d x) ∧ (∀ x, 0 ≤ d x) ∧
-    (∃ x ∈ Ioo (-1:ℝ) 1, 0 < d x) ∧ ∀ θ ∈ Icc 0 π, b θ = d (cos θ)
+def insertFour (j : Idx n) (x : Gas n) (y : Gas 2) : Gas n :=
+  let T := fun i => quartetCenter j x + quartetScale j x • y i
+  fun i => if i = 0 then T 0 else if i = 1 then T 1 else if i = 2 then T 2
+    else if i = j then T 3 else x i
 
-end Shell
+/-- Disintegration of surface measure given the coordinates outside four
+specified positions. The last identity is the tower property for the
+nested conditioning on exteriors of three and four positions. -/
+structure QuartetLaw (j : Idx n) : Prop where
+  redraw : MeasurePreserving (Function.uncurry (insertFour j)) ((πN n).prod (πN 2)) (πN n)
+  tower : ∀ f : Gas n → ℝ, Integrable f (πN n) →
+    ∀ᵐ x ∂πN n, (∫ y, (πN n)[f | outsideTriple n] (insertFour j x y) ∂πN 2) =
+      ∫ y, f (insertFour j x y) ∂πN 2
 
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-/-- Fixed-N Poincaré inequality for continuous even nonzero angular
-densities. A step of the paper (Lemma 4.7) that is assumed here. See also Carlen, Carvalho
-and Loss, Theorem 1.2. Normalizing the angular measure, rescaling the energy from
-N to 3N and counting repeated pairs all change the free constant A. -/
-def ContinuousGap : Prop :=
-  ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 → ∀ b : Kernel, EvenProfile b → ∀ n : ℕ, n ≤ 2 →
-    ∃ A : ℝ, 0 < A ∧ Gap (πN n) (jumps n γ b) A
-
-end Shell
+def QuartetLaws : Prop := ∀ n, 2 ≤ n → ∀ j : Idx n, offTriple j → QuartetLaw j
 
 end KacRelaxation
 
@@ -1194,108 +973,11 @@ open scoped ENNReal
 
 namespace KacRelaxation
 
-namespace Shell
+variable {n : ℕ}
 
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-abbrev Op := V →L[ℝ] V
-
-end Shell
-
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-open Metric
-
-/-- K. Rogers, Sharp van der Corput estimates and minimal divided differences,
-Lemma 1. Analytic functions on a bounded interval, threshold r^k.
-The endpoints have Lebesgue measure zero. The constant absorbs d^(-1/k). -/
-def IntervalSublevel : Prop :=
-  ∀ k : ℕ, 0 < k → ∀ d : ℝ, 0 < d → ∃ C : ℝ, 0 < C ∧
-    ∀ δ : ℝ, 0 < δ → ∀ g : ℝ → ℝ, (∀ t, AnalyticAt ℝ g t) →
-    (∀ t ∈ closedBall (0:ℝ) δ, d ≤ |iteratedDeriv k g t|) →
-    ∀ r : ℝ, 0 < r → r ≤ 1 →
-    volume ({t | |g t| < r^k} ∩ closedBall (0:ℝ) δ) ≤ ENNReal.ofReal (C*r)
-
-end Shell
-
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-/-- Cylindrical cell decomposition for restricted real analytic graphs.
-Enclose the two compact sets in coordinate boxes. Order the coordinates
-as parameter, value, variable. Cells have connected or empty fibers over
-each (parameter,value). No regularity of the two compact sets is needed. -/
-def FiberCells : Prop :=
-  ∀ {P H : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P]
-    [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
-    [MeasurableSpace H] [BorelSpace H] (g : P × H → H),
-    (∀ p, AnalyticAt ℝ g p) → ∀ K : Set P, IsCompact K → ∀ T : Set H, IsCompact T →
-    ∃ N : ℕ, ∀ p ∈ K, ∃ U : Fin N → Set H, (∀ i, MeasurableSet (U i)) ∧
-      T ⊆ ⋃ i, U i ∧ ∀ i z, IsPreconnected (U i ∩ {t | g (p,t) = z})
-
-end Shell
-
-end KacRelaxation
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation
-
-namespace Shell
-
-variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
-
-def skewMap : Op →ₗ[ℝ] Op :=
-  (LinearMap.id : Op →ₗ[ℝ] Op) - (starL' ℝ (A := Op)).toContinuousLinearMap.toLinearMap
-
-/-- Normalized Haar measure on SO(3) in rotation-vector coordinates.
-The value of sinc at zero implements the continuous extension. -/
-def axisMeasure : Measure V :=
-  (volume.restrict (Metric.closedBall (0:V) π)).withDensity (fun v =>
-    ENNReal.ofReal ((Real.sinc (‖v‖ / 2))^2 / (8 * π^2)))
-
-/-- Classical axis-angle integration formula. J identifies a rotation
-vector with its skew generator. Haar rotation sends every fixed direction
-to the uniform direction. -/
-def AxisAngleFormula : Prop :=
-  ∃ J : V ≃ₗ[ℝ] LinearMap.range skewMap, ∀ v : V, ∀ g : V → ℝ≥0∞, Measurable g →
-    (∫⁻ w, g (NormedSpace.exp (J w : Op) v) ∂axisMeasure) =
-      ∫⁻ u, g (‖v‖ • u) ∂angular
-
-end Shell
+def flow (γ : ℝ) (b : Kernel) (i j : Idx n) (g : Gas n → Gas n → ℝ≥0∞) :=
+  ∫⁻ v, ∫⁻ u, ENNReal.ofReal (rate γ b (v i) (v j) u) *
+    g v (changePair i j v u) ∂angular ∂πN n
 
 end KacRelaxation
 
@@ -1485,16 +1167,180 @@ open Real Set MeasureTheory Filter Topology
 
 open scoped ENNReal
 
+namespace KacRelaxation.Cluster
+
+open Metric MeasureTheory.Measure Module
+
+variable {n : ℕ}
+
+def select (A : Finset (Idx n)) (v : Gas n) : ↥A → V := fun i => v i.val
+
+/-- Interior regularity of orthogonal projections of the uniform centered
+sphere. A density is only needed on the coordinates being retained. -/
+def ProjectionLaw : Prop :=
+  ∀ (n : ℕ), 1 ≤ n → ∀ A : Finset (Idx n), A.card ≤ n →
+    ∃ p : (↥A → V) → ℝ, ContinuousAt p 0 ∧ 0 < p 0 ∧ Integrable p volume ∧
+      ∀ S, MeasurableSet S → (πN n).real (select A ⁻¹' S) = ∫ x in S, p x
+
+end KacRelaxation.Cluster
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
 namespace KacRelaxation
 
-/-- Hypotheses of the static estimates of Section 4. The field `spectral` is a step of the paper,
-Lemma 4.7. The others are outside facts on surface measure, heat flow or analytic maps. -/
+namespace Shell
+
+variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+
+open InnerProductGeometry
+
+/-- A continuous even function of the dot product. It is nonzero at
+an interior angle even if the original kernel vanishes at the poles. -/
+def EvenProfile (b : Kernel) : Prop :=
+  ∃ d : ℝ → ℝ, Continuous d ∧ (∀ x, d (-x) = d x) ∧ (∀ x, 0 ≤ d x) ∧
+    (∃ x ∈ Ioo (-1:ℝ) 1, 0 < d x) ∧ ∀ θ ∈ Icc 0 π, b θ = d (cos θ)
+
+end Shell
+
+end KacRelaxation
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
+namespace KacRelaxation
+
+namespace Shell
+
+variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+
+abbrev Op := V →L[ℝ] V
+
+end Shell
+
+end KacRelaxation
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
+namespace KacRelaxation
+
+namespace Shell
+
+variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+
+open Metric
+
+/-- K. Rogers, Sharp van der Corput estimates and minimal divided differences,
+Lemma 1. Analytic functions on a bounded interval, threshold r^k.
+The endpoints have Lebesgue measure zero. The constant absorbs d^(-1/k). -/
+def IntervalSublevel : Prop :=
+  ∀ k : ℕ, 0 < k → ∀ d : ℝ, 0 < d → ∃ C : ℝ, 0 < C ∧
+    ∀ δ : ℝ, 0 < δ → ∀ g : ℝ → ℝ, (∀ t, AnalyticAt ℝ g t) →
+    (∀ t ∈ closedBall (0:ℝ) δ, d ≤ |iteratedDeriv k g t|) →
+    ∀ r : ℝ, 0 < r → r ≤ 1 →
+    volume ({t | |g t| < r^k} ∩ closedBall (0:ℝ) δ) ≤ ENNReal.ofReal (C*r)
+
+end Shell
+
+end KacRelaxation
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
+namespace KacRelaxation
+
+namespace Shell
+
+variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+
+/-- Cylindrical cell decomposition for restricted real analytic graphs.
+Enclose the two compact sets in coordinate boxes. Order the coordinates
+as parameter, value, variable. Cells have connected or empty fibers over
+each (parameter,value). No regularity of the two compact sets is needed. -/
+def FiberCells : Prop :=
+  ∀ {P H : Type} [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P]
+    [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
+    [MeasurableSpace H] [BorelSpace H] (g : P × H → H),
+    (∀ p, AnalyticAt ℝ g p) → ∀ K : Set P, IsCompact K → ∀ T : Set H, IsCompact T →
+    ∃ N : ℕ, ∀ p ∈ K, ∃ U : Fin N → Set H, (∀ i, MeasurableSet (U i)) ∧
+      T ⊆ ⋃ i, U i ∧ ∀ i z, IsPreconnected (U i ∩ {t | g (p,t) = z})
+
+end Shell
+
+end KacRelaxation
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
+namespace KacRelaxation
+
+namespace Shell
+
+variable {n : ℕ} {γ a m : ℝ} {b : Kernel} {f : Gas n → ℝ}
+
+def skewMap : Op →ₗ[ℝ] Op :=
+  (LinearMap.id : Op →ₗ[ℝ] Op) - (starL' ℝ (A := Op)).toContinuousLinearMap.toLinearMap
+
+/-- Normalized Haar measure on SO(3) in rotation-vector coordinates.
+The value of sinc at zero implements the continuous extension. -/
+def axisMeasure : Measure V :=
+  (volume.restrict (Metric.closedBall (0:V) π)).withDensity (fun v =>
+    ENNReal.ofReal ((Real.sinc (‖v‖ / 2))^2 / (8 * π^2)))
+
+/-- Classical axis-angle integration formula. J identifies a rotation
+vector with its skew generator. Haar rotation sends every fixed direction
+to the uniform direction. -/
+def AxisAngleFormula : Prop :=
+  ∃ J : V ≃ₗ[ℝ] LinearMap.range skewMap, ∀ v : V, ∀ g : V → ℝ≥0∞, Measurable g →
+    (∫⁻ w, g (NormedSpace.exp (J w : Op) v) ∂axisMeasure) =
+      ∫⁻ u, g (‖v‖ • u) ∂angular
+
+end Shell
+
+end KacRelaxation
+
+end
+
+section
+
+open Real Set MeasureTheory Filter Topology
+
+open scoped ENNReal
+
+namespace KacRelaxation
+
+/-- Hypotheses of the static estimates of Section 4. All of them are outside facts on surface measure,
+heat flow or analytic maps. The spectral gap for at most four particles (Lemma 4.7) is proved in GapMain. -/
 structure GasInputs : Prop where
   heat : Triples.Inputs
   blocks : BlockLaw
   quartets : QuartetLaws
-  collision : CollisionGeometry
-  spectral : Shell.ContinuousGap
   interval : Shell.IntervalSublevel
   cells : Shell.FiberCells
   angle : Shell.AxisAngleFormula
@@ -1509,256 +1355,13 @@ end
 
 section
 
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {l L : ℝ} {ν : Measure V} {G : Gas n → ℝ≥0∞} {B : ℝ≥0∞}
-
-abbrev normal : Measure V := stdGaussian V
-
-def slow (l : ℝ) : Set V := {x | ‖x‖^2 ≤ l}
-
-/-- The velocity law of a particle that is known to be slow. -/
-def slowLaw (l : ℝ) : Measure V := normal[|slow l]
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {l L : ℝ} {G ψ w : Gas n → ℝ≥0∞} {B : ℝ≥0∞} {I J : Finset (Idx n)}
-
-abbrev free (n : ℕ) : Measure (Gas n) := Measure.pi fun _ : Idx n => normal
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {l L γ S₀ : ℝ} {b : Kernel} {G : Gas n → ℝ≥0∞} {B : ℝ≥0∞} {i j p q : Idx n}
-
-/-- A collision with a uniform direction keeps the law of independent normal velocities. -/
-def FreeCollision : Prop :=
-  ∀ (n : ℕ) (i j : Idx n), i ≠ j → ∀ g : Gas n → ℝ≥0∞, Measurable g →
-    (∫⁻ x, g x ∂free n) = ∫⁻ x, ∫⁻ u, g (changePair i j x u) ∂angular ∂free n
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory InnerProductGeometry
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {δ γ d B : ℝ} {b : Kernel} {i j : Idx n} {f : Gas n → ℝ}
-
-/-- For independent normal velocities the direction of the centred vector is independent of the
-momentum and of the energy. -/
-def Direction : Prop :=
-  ∀ (n : ℕ) (Φ : Gas n → V × ℝ → ℝ≥0∞), Measurable (Function.uncurry Φ) →
-    (∫⁻ x, Φ (gasRadial x) (∑ i, x i,energy x) ∂free n) =
-      ∫⁻ v, ∫⁻ y, Φ v (∑ i, y i,energy y) ∂free n ∂πN n
-
-/-- A thin shell around the sphere with momentum zero and energy 3N. -/
-def shell (n : ℕ) (δ : ℝ) : Set (Gas n) := {x | ‖∑ i, x i‖ < δ ∧ |energy x - 3*Count n| < δ}
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {l δ : ℝ} {K : ℝ≥0∞}
-
-/-- Local limit bounds, a step of the paper (proof of Lemma 5.9) that is assumed here. The laws are the
-normal law and the normal law of a velocity with energy at most 8. The pair of the sum of the velocities
-and the sum of the energies of k independent copies has a density of at most C/k², and for the normal law with k = N
-the density at (0,3N) is at least c/N². -/
-structure LocalLimit : Prop where
-  upper : ∀ μ : Measure V, (μ = normal ∨ μ = slowLaw 8) → ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 3 ≤ k →
-    ∀ (a : V) (e δ : ℝ), 0 < δ →
-    (Measure.pi fun _ : Fin k => μ) {x | ‖∑ i, x i - a‖ < δ ∧ |∑ i, ‖x i‖^2 - e| < δ} ≤
-      ENNReal.ofReal (C*δ^4/(k:ℝ)^2)
-  lower : ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
-    ENNReal.ofReal (c*δ^4/(Count n)^2) ≤ free n (shell n δ)
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory Filter Topology InnerProductGeometry
-
-open scoped ENNReal
-
-namespace KacRelaxation.Fast
-
-variable {n : ℕ} {γ : ℝ} {b : Kernel}
-
-/-- Hypotheses of the estimate of the fast data. `localLimit` is a step of the paper, see there. -/
-structure FastInputs : Prop where
-  geometry : CollisionGeometry
-  free : FreeCollision
-  direction : Direction
-  localLimit : LocalLimit
-
-end KacRelaxation.Fast
-
-end
-
-section
-
-open Real Set MeasureTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Tell
-
-open Peel
-
-variable {n k : ℕ} {a C : ℝ} {T : Finset (Idx n)} {r : Frame T k}
-
-/-- Stirling's formula for the Gamma function, as two bounds. -/
-def Stirling : Prop :=
-  ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x →
-    (x-1/2)*log x - x - C ≤ log (Real.Gamma x) ∧ log (Real.Gamma x) ≤ (x-1/2)*log x - x + C
-
-end KacRelaxation.Tell
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Tell
-
-open Peel Fast
-
-variable {n : ℕ} {a s C : ℝ}
-
-/-- Two Gaussian integrals: the mass and the energy of the normal law in three dimensions, weighted
-with the exponential of a multiple of the energy. -/
-def NormalTilt : Prop :=
-  ∀ a : ℝ, -1/2 < a → Integrable (fun v : V => exp (-a*‖v‖^2)) normal ∧
-    Integrable (fun v : V => exp (-a*‖v‖^2)*‖v‖^2) normal ∧
-    (∫ v, exp (-a*‖v‖^2) ∂normal) = (1+2*a)^(-(3/2):ℝ) ∧
-    (∫ v, exp (-a*‖v‖^2)*‖v‖^2 ∂normal) = 3/(1+2*a)*(1+2*a)^(-(3/2):ℝ)
-
-end KacRelaxation.Tell
-
-end
-
-section
-
-open Real Set MeasureTheory ProbabilityTheory
-
-open scoped ENNReal
-
-namespace KacRelaxation.Tell
-
-open Peel Fast
-
-variable {n k : ℕ} {a B : ℝ} {T : Finset (Idx n)} {r : Frame T k} {ν : Measure (Data T)}
-
-def gauss (v : V) : ℝ := (2*π)^(-(3/2):ℝ)*exp (-‖v‖^2/2)
-
-/-- The density of the standard normal law in three dimensions. -/
-def NormalDensity : Prop := normal = volume.withDensity fun v => ENNReal.ofReal (gauss v)
-
-end KacRelaxation.Tell
-
-end
-
-section
-
 open Real Set MeasureTheory Filter Topology
 
 open scoped ENNReal
 
 namespace KacRelaxation.Relax
 
-open Tightening
-
-variable {n : ℕ} {γ a m B : ℝ} {b : Kernel} {F : ℝ → Gas n → ℝ}
-
-/-- The Markov semigroup of the master equation with bounded collision rates (textbook statement for
-bounded generators), on the symmetric densities. -/
-def BoundedSemigroup : Prop :=
-  ∀ (γ : ℝ) (b : Kernel), 0 ≤ γ → Cutoff b → ∃ P : GasFlow, ∀ n,
-    Evolution (πN n) (Symmetric (πN n)) (P n) ∧
-    ∀ f, Density (πN n) f → Symmetric (πN n) f → CutSolution γ b (fun t => P n t f)
-
-end KacRelaxation.Relax
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation.Relax
-
-open Fast Tightening
-
-open Sphere (Boxed)
-
-variable {n : ℕ} {γ a m B d : ℝ} {b : Kernel} {F : ℝ → Gas n → ℝ}
-
-/-- Hypotheses of exponential relaxation, without the uniform gap. `gas` and `fast` contain two steps of the paper. -/
-structure RelaxInputs : Prop where
-  gas : GasInputs
-  fast : FastInputs
-  tilt : Tell.NormalTilt
-  density : Tell.NormalDensity
-  stirling : Tell.Stirling
-  semigroup : BoundedSemigroup
-
-end KacRelaxation.Relax
-
-end
-
-section
-
-open Real Set MeasureTheory Filter Topology
-
-open scoped ENNReal
-
-namespace KacRelaxation.Relax
-
-open Tightening Shell
+open Shell
 
 variable {n : ℕ} {γ a m B d Δ : ℝ} {b : Kernel} {i j : Idx n} {u : Gas n → ℝ}
 
@@ -1816,7 +1419,7 @@ end KacRelaxation
 namespace KacRelaxation.Cluster
 
 /-- Theorem 4.3, upper bound with fewer inputs. For every γ ≥ 0, integrable b, N ≥ 3 and every positive error. -/
-theorem order_upper (h : CollisionGeometry) (hp : ProjectionLaw)
+theorem order_upper (hp : ProjectionLaw)
     {γ : ℝ} {b : Kernel} (hγ : 0 ≤ γ) (hb : Profile b) (hfin : angularMass b < ∞) :
     OrderUpper γ b := by
   sorry
@@ -1827,7 +1430,7 @@ namespace KacRelaxation
 
 /-- Theorem 4.3. The lower estimate starts at N = 2. The upper estimate on the infimum takes N ≥ 3 and any positive error. -/
 theorem gas_order (heat : Triples.Inputs) (blocks : BlockLaw) (law : QuartetLaws)
-    (h : CollisionGeometry) (ccl : Shell.ContinuousGap) (interval : Shell.IntervalSublevel)
+    (interval : Shell.IntervalSublevel)
     (cells : Shell.FiberCells) (angle : Shell.AxisAngleFormula) (hp : Cluster.ProjectionLaw) :
     (∀ γ a m, 0 ≤ γ → γ ≤ 1 → OrderLower γ a m) ∧
     (∀ γ b, 0 ≤ γ → γ ≤ 1 → Profile b → angularMass b < ∞ → OrderUpper γ b) := by
@@ -1864,8 +1467,8 @@ end KacRelaxation
 
 namespace KacRelaxation
 
-/-- Theorem 4.12. With or without cut-off. The only input is the geometry of one collision. -/
-theorem gas_creation (h : CollisionGeometry) (γ : ℝ) (b : Kernel) (hγ : 0 < γ) (hg : γ ≤ 1)
+/-- Theorem 4.12. With or without cut-off. It has no outside input. -/
+theorem gas_creation (γ : ℝ) (b : Kernel) (hγ : 0 < γ) (hg : γ ≤ 1)
     (hb : Profile b ∨ Cutoff b) : Creation γ b := by
   sorry
 
@@ -1875,8 +1478,8 @@ namespace KacRelaxation.Fast
 
 variable {γ a m U : ℝ}
 
-/-- Corollary 5.7. The constants depend only on γ and the bounds of b. -/
-theorem fast_information (inp : FastInputs) (hγ : 0 < γ) (hg : γ ≤ 1) : Average γ a m U := by
+/-- Corollary 5.7. The constants depend only on γ and the bounds of b. It has no outside input. -/
+theorem fast_information (hγ : 0 < γ) (hg : γ ≤ 1) : Average γ a m U := by
   sorry
 
 end KacRelaxation.Fast
@@ -1886,7 +1489,7 @@ namespace KacRelaxation.Relax
 variable {γ : ℝ} {b : Kernel}
 
 /-- Theorem 5.1. Exponential relaxation without chaos, for hard potentials with cut-off and all N ≥ 2. -/
-theorem exponential_relaxation (inp : RelaxInputs) (gap : UniformGap) (hγ : 0 < γ) (hg : γ ≤ 1)
+theorem exponential_relaxation (gas : GasInputs) (gap : UniformGap) (hγ : 0 < γ) (hg : γ ≤ 1)
     (hb : Cutoff b) : ∃ c : ℝ, 0 < c ∧ Relaxation γ b c := by
   sorry
 

@@ -99,6 +99,13 @@ theorem entropy_loss (h : CollisionGeometry) (hγ : 0 ≤ γ) (hb : Cutoff b) (h
     refine ENNReal.div_le_div_right (lintegral_mono fun v => lintegral_mono fun u => ?_) 4
     exact mul_le_mul' (ENNReal.ofReal_le_ofReal (step_le hb.1 hl _ _ _)) le_rfl
 
+/-- The Markov semigroup of the master equation with bounded collision rates, on the symmetric densities. It is
+proved in GasSemigroup (bounded_semigroup). -/
+def BoundedSemigroup : Prop :=
+  ∀ (γ : ℝ) (b : Kernel), 0 ≤ γ → Cutoff b → ∃ P : GasFlow, ∀ n,
+    Evolution (πN n) (Symmetric (πN n)) (P n) ∧
+    ∀ f, Density (πN n) f → Symmetric (πN n) f → CutSolution γ b (fun t => P n t f)
+
 /-- Every solution is given by the semigroup, also a limit of solutions with truncated rates. -/
 theorem propagates (h : CollisionGeometry) (hγ : 0 ≤ γ) (hb : Cutoff b) {P : GasFlow}
     (hP : ∀ n, Evolution (πN n) (Symmetric (πN n)) (P n) ∧

@@ -12,8 +12,14 @@ namespace KacRelaxation.Fast
 
 variable {n : ℕ} {l L : ℝ} {ν : Measure V} {G : Gas n → ℝ≥0∞} {B : ℝ≥0∞}
 
+abbrev normal : Measure V := stdGaussian V
+def slow (l : ℝ) : Set V := {x | ‖x‖^2 ≤ l}
+
 lemma slow_meas (l : ℝ) : MeasurableSet (slow l) :=
   measurableSet_le (by fun_prop) measurable_const
+
+/-- The velocity law of a particle that is known to be slow. -/
+def slowLaw (l : ℝ) : Measure V := normal[|slow l]
 
 /-- Read a fast velocity and replace a slow one. -/
 def pick (l : ℝ) (a b : V) : V := if l < ‖a‖^2 then a else b

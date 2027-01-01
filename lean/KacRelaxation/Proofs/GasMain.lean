@@ -3,6 +3,8 @@ module
 public import KacRelaxation.Proofs.GasOrder
 public import KacRelaxation.Proofs.GasLaw
 public import KacRelaxation.Proofs.PeelMarginal
+public import KacRelaxation.Proofs.GapMain
+public import KacRelaxation.Proofs.CollisionAngle
 
 @[expose] public section
 noncomputable section
@@ -14,6 +16,9 @@ namespace KacRelaxation
 variable {γ a m : ℝ} {b : Kernel}
 
 namespace GasInputs
+
+/-- The geometry of one collision is proved. -/
+theorem collision (_ : GasInputs) : CollisionGeometry := Fast.collision_geometry
 
 theorem linear (h : GasInputs) (hγ : 0 ≤ γ) (hg : γ ≤ 1) : GasLinear γ :=
   Peel.gas_linear h.velocity h.triple (fun n hn => (h.heat n hn).1) h.chain h.projection
@@ -28,7 +33,7 @@ theorem fixed (h : GasInputs) (hγ : 0 ≤ γ) (hg : γ ≤ 1)
         (Shell.split_of_local (Shell.local_smoothing h.interval h.cells h.angle 1)))
     · exact Shell.spread_of_words (Shell.estimate_of_split
         (Shell.split_of_local (Shell.local_smoothing h.interval h.cells h.angle 2)))
-  exact Shell.fixed_from_expansion h.collision h.spectral hγ hg ha ha' hm
+  exact Shell.fixed_from_expansion h.collision (Shell.continuous_gap h.collision h.angle) hγ hg ha ha' hm
     fun n hn => Shell.expands_of_gas_spread h.collision hγ ha ha' hm (hs n hn)
 
 theorem few (h : GasInputs) (hγ : 0 ≤ γ) (hg : γ ≤ 1)
@@ -43,7 +48,7 @@ theorem cold (h : GasInputs) (hγ : 0 ≤ γ) (hg : γ ≤ 1)
 theorem static (h : GasInputs) (hγ : 0 ≤ γ) (hg : γ ≤ 1)
     (ha : 0 < a) (ha' : a ≤ π) (hm : 0 < m) : Static γ a m :=
   static_of_linear hγ hg (h.linear hγ hg) (h.cold hγ hg ha ha' hm)
-    (gas_order_lower h.heat h.blocks h.quartets h.collision h.spectral h.interval h.cells h.angle
+    (gas_order_lower h.heat h.blocks h.quartets h.collision (Shell.continuous_gap h.collision h.angle) h.interval h.cells h.angle
       γ a m hγ hg)
 
 end GasInputs
